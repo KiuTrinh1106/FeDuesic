@@ -1,13 +1,78 @@
+:root {
+  --font-family-ui: 'Open Sans', Arial, sans-serif;
+  --font-family-heading: Arial, 'Open Sans', sans-serif;
+  --font-size-body: 16px;
+  --font-size-menu: 14px;
+  --font-size-section: 16px;
+  --font-size-page-title: 26px;
+  --font-size-small: 13px;
+  --color-link-primary: #22166b;
+  --color-heading: #222222;
+  --color-body: #172b45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
 body {
+  min-width: 320px;
+  min-height: 100%;
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+}
+
+body {
+  color: var(--color-body);
+  font-family: var(--font-family-ui);
+  font-size: var(--font-size-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+a {
+  color: var(--color-link-primary);
+  font-family: var(--font-family-ui);
+  font-size: var(--font-size-menu);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-heading);
+  font-family: var(--font-family-heading);
+}
+
+h1 {
+  font-size: var(--font-size-page-title);
+}
+
+h2 {
+  font-size: 20px;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-section);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid #4381bd;
+  outline-offset: 2px;
 }

@@ -1,0 +1,1 @@
+export default function FilterSelect({ value, onChange, options = [], label = 'Lọc' }) { return <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}><option value="">Tất cả</option>{options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select>; }

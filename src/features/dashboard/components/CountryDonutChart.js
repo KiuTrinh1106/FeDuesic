@@ -1,0 +1,1 @@
+export default function CountryDonutChart({ data = [] }) { return <section><h2>Đối tác theo quốc gia</h2>{data.length ? <ul>{data.map((item) => <li key={item.country}>{item.country}: {item.count}</li>)}</ul> : <p>Biểu đồ sẽ hiển thị khi có dữ liệu.</p>}</section>; }

@@ -1,0 +1,1 @@
+export default function EmptyState({ title = 'Chưa có dữ liệu', description }) { return <div style={{ padding: 28, textAlign: 'center', color: '#718096' }}><strong>{title}</strong>{description && <p>{description}</p>}</div>; }

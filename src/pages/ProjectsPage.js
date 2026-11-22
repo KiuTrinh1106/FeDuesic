@@ -1,0 +1,27 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import ConfirmDialog from '../components/common/ConfirmDialog';
+import StatusBadge from '../components/common/StatusBadge';
+import projectsApi from '../features/projects/projectsApi';
+
+const STATES = { PROPOSED: 'Đề xuất', APPROVED: 'Đã phê duyệt', IN_PROGRESS: 'Đang triển khai', COMPLETED: 'Hoàn thành', FAILED: 'Không thành công' };
+const money = (value, currency = 'VND') => new Intl.NumberFormat('vi-VN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(Number(value) || 0);
+const errText = (error) => error?.response?.data?.message || error?.message || 'Không thể thực hiện thao tác.';
+
+export default function ProjectsPage() {
+  const [items, setItems] = useState([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [query, setQuery] = useState(''); const [status, setStatus] = useState(''); const [removeTarget, setRemoveTarget] = useState(null); const [notice, setNotice] = useState('');
+  const location = useLocation();
+  useEffect(() => { if (location.state?.projectSaved) setNotice('Đã lưu hồ sơ dự án.'); }, [location.state]);
+  useEffect(() => { let active = true; projectsApi.list().then((data) => { if (active) setItems(Array.isArray(data) ? data : data?.items || []); }).catch((e) => { if (active) setError(errText(e)); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, []);
+  const filtered = useMemo(() => items.filter((p) => `${p.projectCode} ${p.projectName} ${p.sponsor} ${p.managingUnit}`.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')) && (!status || p.status === status)), [items, query, status]);
+  const budgetTotals = Object.entries(items.reduce((totals, p) => { const currency = p.currency || 'VND'; totals[currency] = (totals[currency] || 0) + (Number(p.totalBudget) || 0); return totals; }, {})).map(([currency, value]) => money(value, currency)).join(' · ') || money(0);
+  async function remove() { try { await projectsApi.remove(removeTarget.id); setItems((current) => current.filter((p) => p.id !== removeTarget.id)); setNotice('Đã lưu trữ dự án.'); } catch (e) { setError(errText(e)); } finally { setRemoveTarget(null); } }
+  return <section className="projects-page">
+    <div className="partners-heading"><div><p className="partners-eyebrow">HỢP TÁC QUỐC TẾ</p><h1>Dự án quốc tế &amp; nguồn vốn</h1><p className="partners-subtitle">Theo dõi hồ sơ, đối tác tham gia và kế hoạch phân bổ vốn.</p></div><Link className="partner-primary-button" to="/projects/new">＋ Thêm dự án</Link></div>
+    <div className="project-summary-grid"><div><span>Tổng dự án</span><strong>{items.length}</strong></div><div><span>Đang triển khai</span><strong>{items.filter((p) => p.status === 'IN_PROGRESS').length}</strong></div><div><span>Đã hoàn thành</span><strong>{items.filter((p) => p.status === 'COMPLETED').length}</strong></div><div><span>Tổng ngân sách theo tiền tệ</span><strong>{budgetTotals}</strong></div></div>
+    {error && <div className="partner-alert" role="alert">{error}<button onClick={() => setError('')} aria-label="Đóng">×</button></div>}{notice && <div className="partner-success" role="status">{notice}<button onClick={() => setNotice('')} aria-label="Đóng">×</button></div>}
+    <div className="partner-filter-panel"><label className="partner-search"><span>⌕</span><input aria-label="Tìm dự án" placeholder="Tìm mã, tên dự án, nhà tài trợ..." value={query} onChange={(e) => setQuery(e.target.value)} /></label><label className="partner-select"><span>Trạng thái</span><select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">Tất cả trạng thái</option>{Object.entries(STATES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><span className="partner-result-count">{filtered.length} dự án</span></div>
+    <div className="partner-table-card">{loading ? <div className="partner-loading">Đang tải danh sách dự án…</div> : filtered.length ? <div className="partner-table-scroll"><table className="partner-table"><thead><tr><th>MÃ / TÊN DỰ ÁN</th><th>NHÀ TÀI TRỢ</th><th>ĐƠN VỊ / TRƯỞNG DỰ ÁN</th><th>THỜI GIAN</th><th>NGÂN SÁCH</th><th>TRẠNG THÁI</th><th /></tr></thead><tbody>{filtered.map((p) => <tr key={p.id}><td><Link className="partner-name-link" to={`/projects/${p.id}`}>{p.projectName}</Link><small>{p.projectCode}</small></td><td>{p.sponsor || '—'}</td><td>{p.managingUnit || '—'}<small>{p.projectLeaderName || 'Chưa phân công'}</small></td><td>{p.startDate || '—'}<small>đến {p.endDate || '—'}</small></td><td>{money(p.totalBudget, p.currency)}</td><td><StatusBadge status={STATES[p.status] || p.status} /></td><td><div className="partner-row-actions"><Link to={`/projects/${p.id}/edit`} aria-label="Sửa dự án">✎</Link><button type="button" onClick={() => setRemoveTarget(p)} aria-label="Lưu trữ dự án">⌫</button></div></td></tr>)}</tbody></table></div> : <div className="partner-empty"><span>◇</span><h2>Chưa có dự án phù hợp</h2><p>Điều chỉnh từ khóa hoặc thêm hồ sơ dự án mới.</p></div>}</div>
+    <ConfirmDialog open={Boolean(removeTarget)} title="Lưu trữ dự án" onCancel={() => setRemoveTarget(null)} onConfirm={remove}>Dự án “{removeTarget?.projectName}” sẽ được ẩn khỏi danh sách. Dữ liệu liên quan được giữ lại.</ConfirmDialog>
+  </section>;
+}

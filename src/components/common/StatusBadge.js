@@ -1,0 +1,1 @@
+export default function StatusBadge({ status }) { return <span style={{ display: 'inline-block', padding: '4px 9px', borderRadius: 20, background: '#edf3fa', color: '#245b94', fontSize: 14 }}>{status || 'Chưa cập nhật'}</span>; }

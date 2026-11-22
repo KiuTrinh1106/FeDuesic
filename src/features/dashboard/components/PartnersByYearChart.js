@@ -1,0 +1,1 @@
+export default function PartnersByYearChart({ data = [] }) { return <section><h2>Đối tác theo năm</h2>{data.length ? <ul>{data.map((item) => <li key={item.year}>{item.year}: {item.count}</li>)}</ul> : <p>Biểu đồ sẽ hiển thị khi có dữ liệu.</p>}</section>; }
