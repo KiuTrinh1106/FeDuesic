@@ -9,11 +9,11 @@ const periods = {
 };
 
 const countryData = [
-  { name: 'Nhật Bản', code: 'JP', count: 12, share: 82, color: '#2c6da8' },
-  { name: 'Hàn Quốc', code: 'KR', count: 9, share: 67, color: '#4c8cbf' },
-  { name: 'Hoa Kỳ', code: 'US', count: 7, share: 52, color: '#76a8ce' },
-  { name: 'Đức', code: 'DE', count: 5, share: 38, color: '#9dbfda' },
-  { name: 'Khác', code: '••', count: 8, share: 59, color: '#c1d5e6' },
+  { name: 'Nhật Bản', count: 12, share: 82, color: '#2c6da8' },
+  { name: 'Hàn Quốc', count: 9, share: 67, color: '#4c8cbf' },
+  { name: 'Hoa Kỳ', count: 7, share: 52, color: '#76a8ce' },
+  { name: 'Đức', count: 5, share: 38, color: '#9dbfda' },
+  { name: 'Khác', count: 8, share: 59, color: '#c1d5e6' },
 ];
 
 const expiringItems = [
@@ -56,12 +56,12 @@ export default function DashboardPage() {
 
   return <section className="dashboard-page">
     <header className="dashboard-heading">
-      <div><p className="partners-eyebrow">TỔNG QUAN HỢP TÁC QUỐC TẾ</p><h1>Dashboard</h1><p className="partners-subtitle">Theo dõi nhanh đối tác, thỏa thuận và dự án của Phòng KH&amp;HTQT.</p></div>
+      <div><h1>Dashboard</h1></div>
       <div className="dashboard-heading-meta"><span className="dashboard-today"><Icon name="calendar" />{today}</span><span className="dashboard-demo-label"><span />Dữ liệu trình diễn</span></div>
     </header>
 
     <div className="dashboard-toolbar">
-      <div><strong>Tổng quan hoạt động</strong><span>Số liệu minh họa · {data.label}</span></div>
+      <div><strong>Tổng quan hoạt động</strong></div>
       <label className="dashboard-period"><span className="visually-hidden">Chọn khoảng thời gian</span><select value={period} onChange={(event) => setPeriod(event.target.value)}><option value="month">30 ngày qua</option><option value="quarter">90 ngày qua</option><option value="year">Năm 2026</option></select></label>
     </div>
 
@@ -74,20 +74,20 @@ export default function DashboardPage() {
 
     <div className="dashboard-main-grid">
       <article className="dashboard-panel dashboard-trend-panel">
-        <header className="dashboard-panel-heading"><div><h2>Hoạt động hợp tác</h2><p>Số đối tác mới được ghi nhận theo tháng</p></div><span className="dashboard-panel-badge">Năm 2026</span></header>
+        <header className="dashboard-panel-heading"><div><h2>Hoạt động hợp tác</h2><p>Số đối tác mới được ghi nhận theo tháng</p></div><span className="dashboard-panel-badge">{data.label}</span></header>
         <TrendChart values={data.activity} />
         <div className="dashboard-chart-legend"><span><i />Đối tác mới</span><strong>+{data.partners}<small> trong kỳ</small></strong></div>
       </article>
 
       <article className="dashboard-panel dashboard-country-panel">
         <header className="dashboard-panel-heading"><div><h2>Đối tác theo quốc gia</h2><p>Phân bố mạng lưới hợp tác</p></div><Link to="/partners" className="dashboard-text-link">Xem danh sách</Link></header>
-        <div className="dashboard-country-list">{countryData.map((item) => <div className="dashboard-country-row" key={item.code}><span className="dashboard-country-code">{item.code}</span><div className="dashboard-country-info"><div><strong>{item.name}</strong><span>{item.count}</span></div><div className="dashboard-country-track"><i style={{ width: `${item.share}%`, background: item.color }} /></div></div></div>)}</div>
+        <div className="dashboard-country-list">{countryData.map((item, index) => <div className="dashboard-country-row" key={item.name}><span className="dashboard-country-rank">{String(index + 1).padStart(2, '0')}</span><div className="dashboard-country-info"><div><strong>{item.name}</strong><span>{item.count}</span></div><div className="dashboard-country-track"><i style={{ width: `${item.share}%`, background: item.color }} /></div></div></div>)}</div>
         <div className="dashboard-country-foot"><span>Đang hợp tác với</span><strong>18 quốc gia / vùng lãnh thổ</strong></div>
       </article>
     </div>
 
     <article className="dashboard-panel dashboard-expiring-panel">
-      <header className="dashboard-panel-heading"><div><div className="dashboard-title-with-icon"><span className="dashboard-mini-icon"><Icon name="alert" /></span><h2>Thỏa thuận sắp đến hạn</h2><span className="dashboard-count-pill">3</span></div><p>Các MOU/MOA cần được theo dõi trong 90 ngày tới</p></div><Link className="dashboard-text-link" to="/agreements">Xem tất cả <span aria-hidden="true">→</span></Link></header>
+      <header className="dashboard-panel-heading"><div><div className="dashboard-title-with-icon"><span className="dashboard-mini-icon"><Icon name="alert" /></span><h2>Thỏa thuận sắp đến hạn</h2></div><p>Các MOU/MOA cần được theo dõi trong 90 ngày tới</p></div><Link className="dashboard-text-link" to="/agreements">Xem tất cả <span aria-hidden="true">→</span></Link></header>
       <div className="dashboard-expiring-table-wrap"><table className="dashboard-expiring-table"><thead><tr><th>ĐỐI TÁC</th><th>LOẠI</th><th>SỐ HIỆU</th><th>NGÀY HẾT HẠN</th><th>TÌNH TRẠNG</th></tr></thead><tbody>{expiringItems.map((item) => <tr key={item.id}><td><Link to="/agreements">{item.partner}</Link></td><td><span className="dashboard-type-pill">{item.type}</span></td><td className="dashboard-reference">{item.reference}</td><td>{formatDate(item.expires, { day: '2-digit', month: 'short', year: 'numeric' })}</td><td><span className={`dashboard-deadline ${item.days <= 30 ? 'urgent' : ''}`}><i />Còn {item.days} ngày</span></td></tr>)}</tbody></table></div>
     </article>
   </section>;

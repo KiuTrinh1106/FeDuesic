@@ -4,6 +4,7 @@ import partnersApi from '../features/partners/partnersApi';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import Pagination from '../components/common/Pagination';
 import StatusBadge from '../components/common/StatusBadge';
+import countryName from '../utils/countryName';
 
 const PAGE_SIZE = 8;
 const RELATIONSHIP = { ACTIVE: 'Đang hợp tác', PAUSED: 'Tạm dừng', ENDED: 'Đã kết thúc' };
@@ -35,10 +36,11 @@ export default function PartnersPage() {
     return () => { active = false; };
   }, []);
 
-  const countries = useMemo(() => [...new Set(items.map((item) => item.countryCode || item.country_code || item.country).filter(Boolean))].sort(), [items]);
+  const countries = useMemo(() => [...new Set(items.map((item) => { const raw = item.country || item.countryName || item.country_name || item.countryCode || item.country_code; return raw ? countryName(raw) : ''; }).filter(Boolean))].sort(), [items]);
   const filtered = useMemo(() => items.filter((item) => {
     const name = item.name || item.partnerName || item.partner_name || '';
-    const itemCountry = item.countryCode || item.country_code || item.country || '';
+    const rawCountry = item.country || item.countryName || item.country_name || item.countryCode || item.country_code || '';
+    const itemCountry = rawCountry ? countryName(rawCountry) : '';
     const itemStatus = item.status || 'ACTIVE';
     return `${name} ${itemCountry}`.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi'))
       && (!country || itemCountry === country) && (!status || itemStatus === status);
@@ -62,7 +64,7 @@ export default function PartnersPage() {
 
   return <section className="partners-page">
     <div className="partners-heading">
-      <div><p className="partners-eyebrow">HỢP TÁC QUỐC TẾ</p><h1>Danh sách đối tác</h1><p className="partners-subtitle">Quản lý hồ sơ và tình trạng quan hệ với các đối tác.</p></div>
+      <div><h1>Danh sách đối tác</h1></div>
       <Link className="partner-primary-button" to="/partners/new"><span aria-hidden="true">＋</span> Thêm đối tác</Link>
     </div>
 
@@ -71,16 +73,16 @@ export default function PartnersPage() {
 
     <div className="partner-filter-panel">
       <label className="partner-search"><span aria-hidden="true">⌕</span><input value={query} onChange={changeFilter(setQuery)} placeholder="Tìm tên đối tác, quốc gia..." aria-label="Tìm tên đối tác hoặc quốc gia" /></label>
-      <label className="partner-select"><span>Quốc gia</span><select value={country} onChange={changeFilter(setCountry)}><option value="">Tất cả quốc gia</option>{countries.map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+      <label className="partner-select"><span>Quốc gia</span><select value={country} onChange={changeFilter(setCountry)}><option value="">Tất cả quốc gia</option>{countries.map((value) => <option key={value} value={value}>{countryName(value)}</option>)}</select></label>
       <label className="partner-select"><span>Trạng thái quan hệ</span><select value={status} onChange={changeFilter(setStatus)}><option value="">Tất cả trạng thái</option>{Object.entries(RELATIONSHIP).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-      <span className="partner-result-count">{filtered.length} đối tác</span>
     </div>
 
     <div className="partner-table-card">
       {loading ? <div className="partner-loading" role="status">Đang tải danh sách đối tác…</div> : visible.length ? <div className="partner-table-scroll"><table className="partner-table"><thead><tr><th>MÃ</th><th>TÊN TỔ CHỨC</th><th>QUỐC GIA / KHU VỰC</th><th>LĨNH VỰC HỢP TÁC</th><th>CHUYÊN VIÊN PHỤ TRÁCH</th><th>TRẠNG THÁI</th><th><span className="visually-hidden">Thao tác</span></th></tr></thead><tbody>{visible.map((item) => {
         const name = item.name || item.partnerName || item.partner_name || 'Chưa có tên';
         const itemStatus = item.status || 'ACTIVE';
-        return <tr key={item.id}><td>{item.id}</td><td><Link className="partner-name-link" to={`/partners/${item.id}`}>{name}</Link></td><td>{item.countryCode || item.country_code || item.country || '—'}</td><td>{item.cooperationArea || item.cooperation_area || '—'}</td><td>{item.inChargeName || item.inChargeUser?.fullName || item.in_charge_name || '—'}</td><td><StatusBadge status={RELATIONSHIP[itemStatus] || itemStatus} /></td><td><div className="partner-row-actions"><Link to={`/partners/${item.id}/edit`} aria-label={`Sửa ${name}`} title="Chỉnh sửa">✎</Link><button type="button" onClick={() => setDeleting({ id: item.id, name })} aria-label={`Xóa ${name}`} title="Xóa">⌫</button></div></td></tr>;
+        const rawCountry = item.country || item.countryName || item.country_name || item.countryCode || item.country_code;
+        return <tr key={item.id}><td>{item.id}</td><td><Link className="partner-name-link" to={`/partners/${item.id}`}>{name}</Link></td><td>{rawCountry ? countryName(rawCountry) : '—'}</td><td>{item.cooperationArea || item.cooperation_area || '—'}</td><td>{item.inChargeName || item.inChargeUser?.fullName || item.in_charge_name || '—'}</td><td><StatusBadge status={RELATIONSHIP[itemStatus] || itemStatus} /></td><td><div className="partner-row-actions"><Link to={`/partners/${item.id}/edit`} aria-label={`Sửa ${name}`} title="Chỉnh sửa">✎</Link><button type="button" onClick={() => setDeleting({ id: item.id, name })} aria-label={`Xóa ${name}`} title="Xóa">⌫</button></div></td></tr>;
       })}</tbody></table></div> : <div className="partner-empty"><span aria-hidden="true">⌕</span><h2>{items.length ? 'Không tìm thấy đối tác' : 'Chưa có hồ sơ đối tác'}</h2><p>{items.length ? 'Thử thay đổi từ khóa hoặc bộ lọc.' : 'Thêm đối tác đầu tiên để bắt đầu quản lý hợp tác.'}</p>{!items.length && <Link className="partner-primary-button" to="/partners/new">＋ Thêm đối tác</Link>}</div>}
       {!loading && filtered.length > 0 && <div className="partner-table-footer"><span>Hiển thị {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} trong {filtered.length} đối tác</span><Pagination page={page} pageCount={pageCount} onChange={setPage} /></div>}
     </div>

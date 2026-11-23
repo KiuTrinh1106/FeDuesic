@@ -90,15 +90,14 @@ export default function ReportsPage() {
 
   return <section className="reports-page">
     <header className="partners-heading reports-heading">
-      <div><p className="partners-eyebrow">THỐNG KÊ &amp; TỔNG HỢP</p><h1>Báo cáo</h1><p className="partners-subtitle">Tạo bản xem trước báo cáo từ các tiêu chí đã chọn.</p></div>
+      <div><h1>Báo cáo</h1></div>
       <span className="reports-demo-chip"><i />Bản trình diễn</span>
     </header>
 
-    <div className="reports-demo-note"><span aria-hidden="true">ⓘ</span><span><strong>Dữ liệu minh họa.</strong> Báo cáo hiện được tạo từ dữ liệu mẫu phía trình duyệt, chưa truy vấn CSDL.</span></div>
     {notice && <div className="partner-success reports-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Đóng">×</button></div>}
 
     <section className="reports-filter-card" aria-labelledby="report-filter-title">
-      <div className="reports-filter-title"><span className="reports-filter-icon" aria-hidden="true">☷</span><div><h2 id="report-filter-title">Thiết lập báo cáo</h2><p>Chọn nội dung và điều kiện lọc cho bản xem trước.</p></div></div>
+      <div className="reports-filter-title"><span className="reports-filter-icon" aria-hidden="true">☷</span><div><h2 id="report-filter-title">Thiết lập báo cáo</h2></div></div>
       <div className="reports-filter-grid">
         <label className="reports-field reports-field-wide"><span>Loại báo cáo</span><select value={reportKey} onChange={changeReport}><option value="partners">Danh sách đối tác</option><option value="agreements">Thỏa thuận hợp tác</option><option value="projects">Dự án quốc tế</option><option value="documents">Công văn &amp; văn bản</option></select></label>
         <label className="reports-field"><span>Từ ngày · {definition.dateLabel.toLocaleLowerCase('vi')}</span><input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
@@ -106,15 +105,13 @@ export default function ReportsPage() {
         <label className="reports-field"><span>{definition.statusLabel}</span><select value={status} onChange={(event) => setStatus(event.target.value)}><option value="">Tất cả</option>{definition.statusOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label className="reports-field reports-field-search"><span>Tìm trong kết quả</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Nhập từ khóa..." /></label>
       </div>
-      <div className="reports-filter-footer"><span>Điều kiện lọc được áp dụng tức thì cho dữ liệu xem trước.</span><button type="button" className="reports-reset-button" onClick={() => { setFrom(''); setTo(''); setStatus(''); setQuery(''); }}>Đặt lại bộ lọc</button></div>
+      <div className="reports-filter-footer"><button type="button" className="reports-reset-button" onClick={() => { setFrom(''); setTo(''); setStatus(''); setQuery(''); }}>Đặt lại bộ lọc</button></div>
     </section>
 
     <section className="reports-preview" aria-labelledby="report-preview-title">
-      <header className="reports-preview-heading"><div><p className="partners-eyebrow">BẢN XEM TRƯỚC</p><h2 id="report-preview-title">{definition.title}</h2><p>{definition.subtitle}</p></div><div className="reports-export-actions"><button type="button" className="reports-export-secondary" onClick={printReport}><span aria-hidden="true">⎙</span> In / lưu PDF</button><button type="button" className="reports-export-primary" onClick={exportCsv}><span aria-hidden="true">↓</span> Tải CSV</button></div></header>
-      <div className="reports-preview-meta"><span><strong>{rows.length}</strong> bản ghi</span><span>Ngày tạo: {new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())}</span><span className="reports-preview-draft">BẢN NHÁP</span></div>
+      <header className="reports-preview-heading"><div><h2 id="report-preview-title">{definition.title}</h2><p>{definition.subtitle}</p></div><div className="reports-export-actions"><button type="button" className="reports-export-secondary" onClick={printReport}><span aria-hidden="true">⎙</span> In / lưu PDF</button><button type="button" className="reports-export-primary" onClick={exportCsv}><span aria-hidden="true">↓</span> Tải CSV</button></div></header>
+      <div className="reports-preview-meta"><span><strong>{rows.length}</strong> bản ghi</span><span>Ngày tạo: {new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date())}</span></div>
       <div className="reports-table-wrap">{rows.length ? <table className="reports-table"><thead><tr>{definition.columns.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead><tbody>{rows.map((row, index) => <tr key={`${reportKey}-${index}`}>{definition.columns.map(([key]) => <td key={key}>{key.toLowerCase().includes('date') || key === 'updatedAt' || key === 'startDate' || key === 'expiresAt' ? (row[key] ? new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(`${row[key]}T00:00:00`)) : '—') : key === 'statusLabel' ? <span className={`reports-status reports-status-${row.status.toLowerCase().replaceAll('_', '-')}`}>{row[key]}</span> : row[key] || '—'}</td>)}</tr>)}</tbody></table> : <div className="reports-empty"><span aria-hidden="true">⌕</span><strong>Không có dữ liệu phù hợp</strong><p>Hãy điều chỉnh thời gian, trạng thái hoặc từ khóa tìm kiếm.</p></div>}</div>
-      <footer className="reports-preview-footer"><span>Bản xem trước gồm {rows.length} dòng dữ liệu mẫu.</span><span>Định dạng CSV tương thích với Microsoft Excel</span></footer>
     </section>
-    <footer className="reports-prototype-footnote">Khi kết nối backend, dữ liệu và chức năng xuất báo cáo sẽ sử dụng kết quả API theo quyền của tài khoản.</footer>
   </section>;
 }

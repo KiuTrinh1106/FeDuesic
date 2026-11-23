@@ -8,6 +8,8 @@ import { agreementStatus, normalizeAgreement } from '../features/partners/agreem
 import partnersApi from '../features/partners/partnersApi';
 import formatDate from '../utils/formatDate';
 import PartnerDelegationsPanel from '../components/partners/PartnerDelegationsPanel';
+import PartnerTimeline from '../components/partners/PartnerTimeline';
+import countryName from '../utils/countryName';
 
 export default function PartnerDetailPage() {
   const { id } = useParams();
@@ -46,18 +48,20 @@ export default function PartnerDetailPage() {
   if (loading) return <section className="partner-form-page"><Spinner /></section>;
   if (error) return <section className="partner-form-page"><Link className="partner-back-link" to="/partners">← Danh sách đối tác</Link><div className="partner-alert" role="alert">{error}</div></section>;
   const name = partner.name || partner.partnerName || partner.partner_name;
+  const partnerCountry = partner.country || partner.countryName || partner.country_name || partner.countryCode || partner.country_code || '';
 
   return <article className="partner-form-page partner-detail-page">
     <Link className="partner-back-link" to="/partners">← Danh sách đối tác</Link>
-    <div className="partners-heading"><div><p className="partners-eyebrow">HỒ SƠ ĐỐI TÁC</p><h1>{name}</h1><StatusBadge status={partner.status} /></div><Link className="partner-primary-button" to={`/partners/${id}/edit`}>Chỉnh sửa hồ sơ</Link></div>
+    <div className="partners-heading"><div><h1>{name}</h1><StatusBadge status={partner.status} /></div><Link className="partner-primary-button" to={`/partners/${id}/edit`}>Chỉnh sửa hồ sơ</Link></div>
     <div className="partner-detail-tabs" role="tablist" aria-label="Thông tin đối tác">
       <button type="button" role="tab" aria-selected={activeTab === 'profile'} className={activeTab === 'profile' ? 'active' : ''} onClick={() => setActiveTab('profile')}>Hồ sơ chung</button>
       <button type="button" role="tab" aria-selected={activeTab === 'agreements'} className={activeTab === 'agreements' ? 'active' : ''} onClick={() => setActiveTab('agreements')}>Văn bản MOU/MOA</button>
       <button type="button" role="tab" aria-selected={activeTab === 'delegations'} className={activeTab === 'delegations' ? 'active' : ''} onClick={() => setActiveTab('delegations')}>Đoàn khách đến</button>
+      <button type="button" role="tab" aria-selected={activeTab === 'timeline'} className={activeTab === 'timeline' ? 'active' : ''} onClick={() => setActiveTab('timeline')}>Lịch sử hợp tác</button>
     </div>
     <div className="partner-form-card">
       {activeTab === 'profile' && <>
-        <div className="partner-form-section"><h2>Thông tin chung</h2><p>Loại: {partner.partnerType || partner.partner_type || partner.type || 'Chưa cập nhật'} · Quốc gia: {partner.countryCode || partner.country_code || partner.country || 'Chưa cập nhật'}</p><p>Địa chỉ: {partner.address || 'Chưa có địa chỉ'}</p><p>Website: {partner.website || 'Chưa có website'}</p></div>
+        <div className="partner-form-section"><h2>Thông tin chung</h2><p>Loại: {partner.partnerType || partner.partner_type || partner.type || 'Chưa cập nhật'} · Quốc gia: {countryName(partner.country || partner.countryName || partner.country_name || partner.countryCode || partner.country_code)}</p><p>Địa chỉ: {partner.address || 'Chưa có địa chỉ'}</p><p>Website: {partner.website || 'Chưa có website'}</p></div>
         <div className="partner-form-section"><h2>Thông tin liên hệ</h2><p>Người liên hệ: {partner.contactPerson || partner.contact_person || 'Chưa cập nhật'}</p><p>Email: {partner.contactEmail || partner.contact_email || 'Chưa cập nhật'}</p><p>Lĩnh vực hợp tác: {partner.cooperationArea || partner.cooperation_area || 'Chưa cập nhật'}</p></div>
       </>}
       {activeTab === 'agreements' && <div className="partner-form-section partner-agreements-section">
@@ -71,7 +75,8 @@ export default function PartnerDetailPage() {
         })}</tbody></table></div> : <div className="partner-empty partner-agreement-empty"><span aria-hidden="true">▤</span><h2>Chưa có thỏa thuận</h2><p>Thêm MOU/MOA để theo dõi thời hạn và tài liệu liên quan.</p><Link className="partner-secondary-button" to={`/agreements/new?partnerId=${id}`}>Thêm thỏa thuận</Link></div>}
         <Link className="agreement-view-all" to={`/agreements?partnerId=${id}`}>Mở danh sách thỏa thuận →</Link>
       </div>}
-      {activeTab === 'delegations' && <div className="partner-form-section"><PartnerDelegationsPanel partnerId={id} /></div>}
+      {activeTab === 'delegations' && <div className="partner-form-section"><PartnerDelegationsPanel partnerId={id} partnerName={name} partnerCountry={partnerCountry} inChargeUserId={partner.inChargeUserId || partner.in_charge_user_id || ''} /></div>}
+      {activeTab === 'timeline' && <div className="partner-form-section"><PartnerTimeline partnerId={id} /></div>}
     </div>
     <ConfirmDialog open={Boolean(pendingDelete)} title="Xóa mềm thỏa thuận?" onCancel={() => setPendingDelete(null)} onConfirm={softDeleteAgreement}>Thỏa thuận <strong>{pendingDelete?.referenceNumber}</strong> sẽ được ẩn khỏi danh sách và thống kê mặc định.</ConfirmDialog>
   </article>;

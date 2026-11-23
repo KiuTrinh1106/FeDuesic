@@ -57,7 +57,7 @@ export default function DocumentsPage() {
   }
 
   return <section className="documents-page">
-    <div className="partners-heading"><div><p className="partners-eyebrow">KHO VĂN BẢN TẬP TRUNG</p><h1>Công văn và tài liệu</h1><p className="partners-subtitle">Quản lý bản final, công văn đi và tài liệu hợp tác.</p></div><Link className="partner-primary-button" to="/documents/new"><span aria-hidden="true">＋</span> Thêm tài liệu</Link></div>
+    <div className="partners-heading"><div><h1>Công văn và tài liệu</h1></div><Link className="partner-primary-button" to="/documents/new"><span aria-hidden="true">＋</span> Thêm tài liệu</Link></div>
     {error && <div className="partner-alert" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Đóng">×</button></div>}
     {notice && <div className="partner-success" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Đóng">×</button></div>}
 
@@ -65,7 +65,6 @@ export default function DocumentsPage() {
       <label className="partner-search"><span aria-hidden="true">⌕</span><input value={query} onChange={updateFilter(setQuery)} placeholder="Tìm tên file hoặc số hiệu..." aria-label="Tìm tên file hoặc số hiệu" /></label>
       <label className="partner-select"><span>Loại tài liệu</span><select value={type} onChange={updateFilter(setType)}><option value="">Tất cả loại</option>{Object.entries(TYPES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       <label className="partner-select"><span>Trạng thái</span><select value={status} onChange={updateFilter(setStatus)}><option value="ACTIVE">Đang sử dụng</option><option value="ARCHIVED">Đã lưu trữ</option><option value="ALL">Tất cả</option></select></label>
-      <span className="partner-result-count">{filtered.length} tài liệu</span>
     </div>
 
     <div className="partner-table-card document-table-card">

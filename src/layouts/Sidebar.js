@@ -5,6 +5,7 @@ import { USER_ROLE_LABELS, USER_ROLES } from '../utils/constants';
 const links = [
   { to: '/dashboard', label: 'Dashboard & Bản đồ' },
   { to: '/partners', label: 'Quản lý đối tác' },
+  { to: '/delegations', label: 'Đoàn khách đến' },
   { to: '/agreements', label: 'Quản lý MOU / MOA' },
   { to: '/documents', label: 'Công văn đi' },
   { to: '/projects', label: 'Dự án quốc tế & Nguồn vốn' },

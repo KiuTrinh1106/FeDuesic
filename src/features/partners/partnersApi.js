@@ -1,23 +1,35 @@
 import axiosClient from '../../services/axiosClient';
 import seedPartners from '../../mocks/partners';
+import countryName from '../../utils/countryName';
 
 const STORAGE_KEY = 'due-htqt:mock-partners';
 const useMocks = process.env.REACT_APP_USE_MOCKS !== 'false';
 let memoryItems = seedPartners;
 
+function normalizePartner(item = {}) {
+  const { countryCode, country_code, countryName: countryNameField, country_name, ...rest } = item;
+  const rawCountry = item.country || countryNameField || country_name || countryCode || country_code;
+  return { ...rest, country: rawCountry ? countryName(rawCountry) : '' };
+}
+
 function readMockItems() {
   if (typeof window === 'undefined') return memoryItems;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      const items = JSON.parse(saved).map(normalizePartner);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      memoryItems = items;
+      return items;
+    }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seedPartners));
   } catch (_) { /* Dùng bộ nhớ phiên hiện tại nếu trình duyệt chặn localStorage. */ }
   return memoryItems;
 }
 
 function writeMockItems(items) {
-  memoryItems = items;
-  try { if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) { /* Không ảnh hưởng thao tác xem trước. */ }
+  memoryItems = items.map(normalizePartner);
+  try { if (typeof window !== 'undefined') window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryItems)); } catch (_) { /* Không ảnh hưởng thao tác xem trước. */ }
 }
 
 function mockError(message, status = 400) {
@@ -32,7 +44,7 @@ function mockCreate(payload) {
   if (items.some((item) => item.partnerName.toLocaleLowerCase('vi') === name.trim().toLocaleLowerCase('vi'))) {
     throw mockError('Tên đối tác đã tồn tại.', 409);
   }
-  const item = { ...payload, id: Math.max(0, ...items.map((row) => Number(row.id) || 0)) + 1, partnerName: name.trim() };
+  const item = normalizePartner({ ...payload, id: Math.max(0, ...items.map((row) => Number(row.id) || 0)) + 1, partnerName: name.trim() });
   writeMockItems([item, ...items]);
   return item;
 }
@@ -43,7 +55,7 @@ function mockUpdate(id, payload) {
   if (items.some((item) => String(item.id) !== String(id) && item.partnerName.toLocaleLowerCase('vi') === name.trim().toLocaleLowerCase('vi'))) {
     throw mockError('Tên đối tác đã tồn tại.', 409);
   }
-  const updated = items.map((item) => String(item.id) === String(id) ? { ...item, ...payload, partnerName: name.trim() } : item);
+  const updated = items.map((item) => String(item.id) === String(id) ? normalizePartner({ ...item, ...payload, partnerName: name.trim() }) : item);
   if (!updated.some((item) => String(item.id) === String(id))) throw mockError('Không tìm thấy hồ sơ đối tác.', 404);
   writeMockItems(updated);
   return updated.find((item) => String(item.id) === String(id));
@@ -51,18 +63,18 @@ function mockUpdate(id, payload) {
 
 const partnersApi = {
   // BE API: GET /partners; bỏ mock adapter khi backend sẵn sàng.
-  list: async (params) => useMocks ? readMockItems() : (await axiosClient.get('/partners', { params })).data,
+  list: async (params) => { if (useMocks) return readMockItems(); const result = (await axiosClient.get('/partners', { params })).data; return Array.isArray(result) ? result.map(normalizePartner) : { ...result, items: (result?.items || result?.content || []).map(normalizePartner) }; },
   // BE API: GET /partners/{id}.
   get: async (id) => {
-    if (!useMocks) return (await axiosClient.get(`/partners/${id}`)).data;
+    if (!useMocks) return normalizePartner((await axiosClient.get(`/partners/${id}`)).data);
     const item = readMockItems().find((row) => String(row.id) === String(id));
     if (!item) throw mockError('Không tìm thấy hồ sơ đối tác.', 404);
     return item;
   },
-  // BE API: POST /partners; nên trả 409 và message cho trường hợp partner_name bị trùng.
-  create: async (payload) => useMocks ? mockCreate(payload) : (await axiosClient.post('/partners', payload)).data,
+  // BE API cần nhận/trả tên quốc gia ở trường country; không dùng mã ISO trong luồng FE.
+  create: async (payload) => useMocks ? mockCreate(payload) : normalizePartner((await axiosClient.post('/partners', normalizePartner(payload))).data),
   // BE API: PUT /partners/{id}; giữ payload tương thích cột partners trong ERD.
-  update: async (id, payload) => useMocks ? mockUpdate(id, payload) : (await axiosClient.put(`/partners/${id}`, payload)).data,
+  update: async (id, payload) => useMocks ? mockUpdate(id, payload) : normalizePartner((await axiosClient.put(`/partners/${id}`, normalizePartner(payload))).data),
   // BE API: DELETE /partners/{id}; backend cần trả message rõ nếu bị FK RESTRICT.
   remove: async (id) => {
     if (!useMocks) return (await axiosClient.delete(`/partners/${id}`)).data;

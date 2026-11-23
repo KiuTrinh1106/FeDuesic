@@ -1,7 +1,7 @@
 export function validatePartner(values) {
   const errors = {};
   if (!values.name?.trim()) errors.name = 'Vui lòng nhập tên đối tác.';
-  if (!values.countryCode?.trim()) errors.countryCode = 'Vui lòng nhập mã quốc gia.';
+  if (!values.country?.trim()) errors.country = 'Vui lòng nhập tên quốc gia.';
   if (values.website && !/^https?:\/\//i.test(values.website)) errors.website = 'Đường dẫn cần bắt đầu bằng http:// hoặc https://.';
   if (values.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.contactEmail)) errors.contactEmail = 'Vui lòng nhập email hợp lệ.';
   return errors;

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="800" viewBox="0 0 1800 800" role="img" aria-labelledby="title">
+  <title id="title">Sơ đồ luồng màn hình hệ thống quản lý đối tác và dự án quốc tế</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#45515f"/></marker>
+    <style>
+      text{font-family:Arial,'Segoe UI',sans-serif;fill:#24313d}.title{font-size:30px;font-weight:700}.branch{fill:none;stroke:#45515f;stroke-width:1.7}.arrow{fill:none;stroke:#45515f;stroke-width:1.7;marker-end:url(#arrow)}.main{fill:#dceaf7;stroke:#7f9db8;stroke-width:1.4}.child{fill:#f6f9fc;stroke:#aab9c7;stroke-width:1.2}.admin{fill:#eee8f5;stroke:#a493b4;stroke-width:1.2}.root{fill:#cfe2f4;stroke:#6689a8;stroke-width:1.6}.maintext{font-size:16px;font-weight:700}.childtext{font-size:14px}
+    </style>
+  </defs>
+  <rect width="1800" height="800" fill="#ffffff"/>
+  <text x="70" y="62" class="title">Sơ đồ luồng màn hình</text>
+
+  <rect x="790" y="116" width="220" height="66" rx="5" class="root"/>
+  <text x="900" y="156" text-anchor="middle" class="maintext">Đăng nhập</text>
+  <path d="M900 182V222M165 222H1635" class="branch"/>
+  <path d="M165 222V267M410 222V267M655 222V267M900 222V267M1145 222V267M1390 222V267M1635 222V267" class="arrow"/>
+
+  <g text-anchor="middle">
+    <rect x="55" y="270" width="220" height="68" rx="5" class="main"/><text x="165" y="310" class="maintext">Dashboard</text>
+    <rect x="300" y="270" width="220" height="68" rx="5" class="main"/><text x="410" y="310" class="maintext">Quản lý đối tác</text>
+    <rect x="545" y="270" width="220" height="68" rx="5" class="main"/><text x="655" y="310" class="maintext">MOU / MOA</text>
+    <rect x="790" y="270" width="220" height="68" rx="5" class="main"/><text x="900" y="310" class="maintext">Công văn và tài liệu</text>
+    <rect x="1035" y="270" width="220" height="68" rx="5" class="main"/><text x="1145" y="310" class="maintext">Dự án quốc tế</text>
+    <rect x="1280" y="270" width="220" height="68" rx="5" class="main"/><text x="1390" y="310" class="maintext">Báo cáo</text>
+    <rect x="1525" y="270" width="220" height="68" rx="5" class="admin"/><text x="1635" y="310" class="maintext">Quản trị</text>
+  </g>
+
+  <g class="branch">
+    <path d="M165 338V382M165 452V497"/>
+    <path d="M410 338V382M410 452V487M410 557V592"/>
+    <path d="M655 338V382M655 452V497"/>
+    <path d="M900 338V382M900 452V497"/>
+    <path d="M1145 338V382M1145 452V497M1145 557V592"/>
+    <path d="M1390 338V382M1390 452V497"/>
+    <path d="M1635 338V382M1635 452V497M1635 567V612"/>
+  </g>
+
+  <g text-anchor="middle">
+    <rect x="55" y="385" width="220" height="67" rx="5" class="child"/><text x="165" y="425" class="childtext">Thống kê</text>
+    <rect x="55" y="500" width="220" height="67" rx="5" class="child"/><text x="165" y="540" class="childtext">Cảnh báo hết hạn</text>
+
+    <rect x="300" y="385" width="220" height="67" rx="5" class="child"/><text x="410" y="425" class="childtext">Danh sách đối tác</text>
+    <rect x="300" y="490" width="220" height="67" rx="5" class="child"/><text x="410" y="530" class="childtext">Hồ sơ đối tác</text>
+    <rect x="300" y="595" width="220" height="67" rx="5" class="child"/><text x="410" y="635" class="childtext">MOU/MOA · Đoàn khách · Timeline</text>
+
+    <rect x="545" y="385" width="220" height="67" rx="5" class="child"/><text x="655" y="425" class="childtext">Danh sách thỏa thuận</text>
+    <rect x="545" y="500" width="220" height="67" rx="5" class="child"/><text x="655" y="540" class="childtext">Thêm / sửa thỏa thuận</text>
+
+    <rect x="790" y="385" width="220" height="67" rx="5" class="child"/><text x="900" y="425" class="childtext">Danh sách công văn</text>
+    <rect x="790" y="500" width="220" height="67" rx="5" class="child"/><text x="900" y="540" class="childtext">Thêm / sửa công văn</text>
+
+    <rect x="1035" y="385" width="220" height="67" rx="5" class="child"/><text x="1145" y="425" class="childtext">Danh sách dự án</text>
+    <rect x="1035" y="500" width="220" height="57" rx="5" class="child"/><text x="1145" y="535" class="childtext">Chi tiết dự án</text>
+    <rect x="1035" y="605" width="220" height="67" rx="5" class="child"/><text x="1145" y="645" class="childtext">Chỉnh sửa · Các đợt vốn</text>
+
+    <rect x="1280" y="385" width="220" height="67" rx="5" class="child"/><text x="1390" y="425" class="childtext">Chọn loại báo cáo</text>
+    <rect x="1280" y="500" width="220" height="67" rx="5" class="child"/><text x="1390" y="540" class="childtext">Xem trước báo cáo</text>
+
+    <rect x="1525" y="385" width="220" height="67" rx="5" class="admin"/><text x="1635" y="425" class="childtext">Cấu hình phân hệ</text>
+    <rect x="1525" y="500" width="220" height="67" rx="5" class="admin"/><text x="1635" y="540" class="childtext">Quản lý người dùng</text>
+    <rect x="1525" y="615" width="220" height="67" rx="5" class="admin"/><text x="1635" y="655" class="childtext">Nhật ký thao tác</text>
+  </g>
+</svg>

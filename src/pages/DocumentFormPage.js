@@ -89,7 +89,7 @@ export default function DocumentFormPage() {
 
   return <section className="partner-form-page document-form-page">
     <Link className="partner-back-link" to="/documents">← Kho văn bản</Link>
-    <div className="partner-form-heading"><div><p className="partners-eyebrow">KHO VĂN BẢN TẬP TRUNG</p><h1>{editing ? 'Cập nhật tài liệu' : 'Thêm tài liệu final'}</h1><p className="partners-subtitle">Lưu một bản final dùng chung; tài liệu MOU/MOA có thể liên kết với hồ sơ thỏa thuận.</p></div></div>
+    <div className="partner-form-heading"><div><h1>{editing ? 'Cập nhật tài liệu' : 'Thêm tài liệu final'}</h1></div></div>
     {configNotice && <div className="document-config-note" role="status">{configNotice}</div>}
     {formError && <div className="partner-alert" role="alert">{formError}</div>}
     <form className="partner-form-card" onSubmit={submit} noValidate>

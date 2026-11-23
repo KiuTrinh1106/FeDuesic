@@ -123,7 +123,7 @@ export default function AgreementFormPage() {
 
   return <section className="partner-form-page agreement-form-page">
     <Link className="partner-back-link" to={currentPartnerId ? `/partners/${currentPartnerId}` : '/agreements'}>← {currentPartnerId ? 'Hồ sơ đối tác' : 'Danh sách thỏa thuận'}</Link>
-    <div className="partner-form-heading"><div><p className="partners-eyebrow">QUẢN LÝ THỎA THUẬN</p><h1>{editing ? 'Cập nhật MOU / MOA' : 'Thêm thỏa thuận mới'}</h1><p className="partners-subtitle">Theo dõi ngày hiệu lực, thời hạn và tài liệu bản final.</p></div></div>
+    <div className="partner-form-heading"><div><h1>{editing ? 'Cập nhật MOU / MOA' : 'Thêm thỏa thuận mới'}</h1></div></div>
     {notice && <div className="document-config-note agreement-form-notice" role="status">{notice}</div>}
     {formError && <div className="partner-alert" role="alert">{formError}</div>}
 

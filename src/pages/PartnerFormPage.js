@@ -4,13 +4,14 @@ import FormField from '../components/common/FormField';
 import partnersApi from '../features/partners/partnersApi';
 import usersApi from '../features/admin/usersApi';
 import { validatePartner } from '../features/partners/validators';
+import countryName from '../utils/countryName';
 
 const useMocks = process.env.REACT_APP_USE_MOCKS !== 'false';
 const demoUsers = [{ id: 2, fullName: 'Nguyễn Minh Anh' }, { id: 3, fullName: 'Trần Quốc Bảo' }, { id: 4, fullName: 'Lê Thu Hà' }];
-const empty = { name: '', type: '', countryCode: '', address: '', website: '', contactPerson: '', contactEmail: '', cooperationArea: '', status: 'ACTIVE', inChargeUserId: '' };
+const empty = { name: '', type: '', country: '', address: '', website: '', contactPerson: '', contactEmail: '', cooperationArea: '', status: 'ACTIVE', inChargeUserId: '' };
 const types = [['UNIVERSITY', 'Trường đại học'], ['ENTERPRISE', 'Doanh nghiệp'], ['ORGANIZATION', 'Tổ chức'], ['GOVERNMENT', 'Cơ quan chính phủ']];
 const statuses = [['ACTIVE', 'Đang hợp tác'], ['PAUSED', 'Tạm dừng'], ['ENDED', 'Đã kết thúc']];
-const toForm = (item) => ({ name: item.name || item.partnerName || item.partner_name || '', type: item.type || item.partnerType || item.partner_type || '', countryCode: item.countryCode || item.country_code || '', address: item.address || '', website: item.website || '', contactPerson: item.contactPerson || item.contact_person || '', contactEmail: item.contactEmail || item.contact_email || '', cooperationArea: item.cooperationArea || item.cooperation_area || '', status: item.status || 'ACTIVE', inChargeUserId: item.inChargeUserId || item.in_charge_user_id || '' });
+const toForm = (item) => { const rawCountry = item.country || item.countryName || item.country_name || item.countryCode || item.country_code; return { name: item.name || item.partnerName || item.partner_name || '', type: item.type || item.partnerType || item.partner_type || '', country: rawCountry ? countryName(rawCountry) : '', address: item.address || '', website: item.website || '', contactPerson: item.contactPerson || item.contact_person || '', contactEmail: item.contactEmail || item.contact_email || '', cooperationArea: item.cooperationArea || item.cooperation_area || '', status: item.status || 'ACTIVE', inChargeUserId: item.inChargeUserId || item.in_charge_user_id || '' }; };
 const errorMessage = (error) => error?.response?.data?.message || error?.response?.data?.detail || error?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.';
 
 export default function PartnerFormPage() {
@@ -53,7 +54,7 @@ export default function PartnerFormPage() {
     if (Object.keys(validation).length) return;
     setSaving(true);
     setFormError('');
-    const payload = { partnerName: values.name.trim(), partnerType: values.type || null, countryCode: values.countryCode.trim().toUpperCase(), address: values.address.trim() || null, website: values.website.trim() || null, contactPerson: values.contactPerson.trim() || null, contactEmail: values.contactEmail.trim() || null, cooperationArea: values.cooperationArea.trim() || null, status: values.status, inChargeUserId: values.inChargeUserId || null };
+    const payload = { partnerName: values.name.trim(), partnerType: values.type || null, country: countryName(values.country.trim()), address: values.address.trim() || null, website: values.website.trim() || null, contactPerson: values.contactPerson.trim() || null, contactEmail: values.contactEmail.trim() || null, cooperationArea: values.cooperationArea.trim() || null, status: values.status, inChargeUserId: values.inChargeUserId || null };
     try {
       if (editing) await partnersApi.update(id, payload); else await partnersApi.create(payload);
       navigate('/partners', { state: { partnerSaved: true } });
@@ -69,13 +70,13 @@ export default function PartnerFormPage() {
 
   return <section className="partner-form-page">
     <Link className="partner-back-link" to="/partners">← Danh sách đối tác</Link>
-    <div className="partner-form-heading"><div><p className="partners-eyebrow">HỒ SƠ ĐỐI TÁC</p><h1>{editing ? 'Cập nhật đối tác' : 'Thêm đối tác mới'}</h1><p className="partners-subtitle">Thông tin có dấu * là bắt buộc.</p></div></div>
+    <div className="partner-form-heading"><div><h1>{editing ? 'Cập nhật đối tác' : 'Thêm đối tác mới'}</h1></div></div>
     {formError && <div className="partner-alert" role="alert">{formError}</div>}
     <form className="partner-form-card" onSubmit={submit} noValidate>
       <div className="partner-form-section"><h2>Thông tin chung</h2><p>Thông tin nhận diện và phân loại đối tác.</p><div className="partner-form-grid">
         <FormField label="Tên đối tác *" name="name" value={values.name} onChange={change} error={errors.name} placeholder="Nhập tên đối tác" />
         <label className="partner-form-field"><span>Loại đối tác</span><select name="type" value={values.type} onChange={change}><option value="">Chọn loại đối tác</option>{types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <FormField label="Quốc gia (mã ISO) *" name="countryCode" value={values.countryCode} onChange={change} error={errors.countryCode} placeholder="Ví dụ: JP, US, KR" maxLength={10} />
+        <FormField label="Quốc gia *" name="country" value={values.country} onChange={change} error={errors.country} placeholder="Nhập tên quốc gia, ví dụ: Nhật Bản" maxLength={100} />
         <label className="partner-form-field"><span>Trạng thái quan hệ</span><select name="status" value={values.status} onChange={change}>{statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label className="partner-form-field partner-form-span"><span>Địa chỉ</span><textarea name="address" value={values.address} onChange={change} rows={3} placeholder="Địa chỉ đối tác" /></label>
         <FormField label="Website" name="website" value={values.website} onChange={change} error={errors.website} placeholder="https://example.edu" />

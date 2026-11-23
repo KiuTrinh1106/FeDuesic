@@ -58,7 +58,7 @@ export default function AgreementsPage() {
   }
 
   return <section className="agreements-page">
-    <header className="partners-heading"><div><p className="partners-eyebrow">HỢP TÁC QUỐC TẾ</p><h1>Thỏa thuận MOU / MOA</h1><p className="partners-subtitle">Theo dõi hiệu lực, đối tác và bản final của từng thỏa thuận.</p></div><Link className="partner-primary-button" to="/agreements/new"><span aria-hidden="true">＋</span> Thêm thỏa thuận</Link></header>
+    <header className="partners-heading"><div><h1>Thỏa thuận MOU / MOA</h1></div><Link className="partner-primary-button" to="/agreements/new"><span aria-hidden="true">＋</span> Thêm thỏa thuận</Link></header>
     <div className="agreement-rules-note"><span aria-hidden="true">◷</span><span>Cảnh báo được tính tự động từ ngày hết hạn: trong 90 ngày, 60 ngày và 30 ngày. Thỏa thuận đã chấm dứt không còn phát sinh cảnh báo.</span></div>
     {error && <div className="partner-alert" role="alert"><span>{error}</span><button type="button" onClick={() => setError('')} aria-label="Đóng">×</button></div>}
     {notice && <div className="partner-success" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Đóng">×</button></div>}
@@ -67,7 +67,6 @@ export default function AgreementsPage() {
       <label className="partner-search"><span aria-hidden="true">⌕</span><input value={query} onChange={changeFilter(setQuery)} placeholder="Tìm đối tác, số hiệu, người ký..." aria-label="Tìm thỏa thuận" /></label>
       <label className="partner-select"><span>Loại thỏa thuận</span><select value={type} onChange={changeFilter(setType)}><option value="">Tất cả loại</option><option value="MOU">MOU</option><option value="MOA">MOA</option><option value="AGREEMENT">Agreement</option></select></label>
       <label className="partner-select"><span>Tình trạng</span><select value={status} onChange={changeFilter(setStatus)}><option value="">Tất cả tình trạng</option><option value="ACTIVE">Còn hiệu lực</option><option value="EXPIRING">Sắp hết hạn</option><option value="EXPIRED">Đã hết hạn</option><option value="TERMINATED">Đã chấm dứt</option></select></label>
-      <span className="partner-result-count">{filtered.length} thỏa thuận</span>
     </div>
 
     <div className="partner-table-card agreement-table-card">

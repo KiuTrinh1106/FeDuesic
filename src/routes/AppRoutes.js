@@ -7,6 +7,7 @@ import AdminUsersPage from '../pages/AdminUsersPage';
 import AgreementsPage from '../pages/AgreementsPage';
 import AgreementFormPage from '../pages/AgreementFormPage';
 import DashboardPage from '../pages/DashboardPage';
+import DelegationsPage from '../pages/DelegationsPage';
 import DocumentsPage from '../pages/DocumentsPage';
 import DocumentFormPage from '../pages/DocumentFormPage';
 import ForbiddenPage from '../pages/ForbiddenPage';
@@ -38,6 +39,7 @@ export default function AppRoutes() {
           <Route path="partners/new" element={<PartnerFormPage />} />
           <Route path="partners/:id/edit" element={<PartnerFormPage />} />
           <Route path="partners/:id" element={<PartnerDetailPage />} />
+          <Route path="delegations" element={<DelegationsPage />} />
           <Route path="agreements" element={<AgreementsPage />} />
           <Route path="agreements/new" element={<AgreementFormPage />} />
           <Route path="agreements/:id/edit" element={<AgreementFormPage />} />
