@@ -56,11 +56,11 @@ const documentsApi = {
     if (!item) throw mockError('Không tìm thấy tài liệu.', 404);
     return item;
   },
-  // BE API: GET /system/modules/DOCUMENTS/config; expected max_file_size_mb, allowed_file_types.
+  // BE API: GET /system/modules/DOCUMENT_MGMT/config; expected max_file_size_mb, allowed_file_types.
   getConfig: async () => {
     if (!useMocks) {
-      const result = (await axiosClient.get('/system/modules/DOCUMENTS/config')).data;
-      const config = result?.configJson || result?.config_json || result;
+      const result = (await axiosClient.get('/system/modules/DOCUMENT_MGMT/config')).data;
+      const config = result?.configJson ?? result?.config_json ?? result?.config ?? result;
       return typeof config === 'string' ? JSON.parse(config) : config;
     }
     return { maxFileSizeMb: 20, allowedFileTypes: null };

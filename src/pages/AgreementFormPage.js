@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import FormField from '../components/common/FormField';
+import AgreementWorkflowPanel from '../components/partners/AgreementWorkflowPanel';
 import agreementsApi from '../features/partners/agreementsApi';
 import { getDocumentName, getDocumentType, normalizeAgreement } from '../features/partners/agreementUtils';
 import documentsApi from '../features/documents/documentsApi';
 import { validateAgreement } from '../features/partners/validators';
 import partnersApi from '../features/partners/partnersApi';
 
-const emptyForm = { partnerIds: [], agreementType: 'MOU', referenceNumber: '', signingDate: '', effectiveDate: '', expirationDate: '', signatoryPartner: '', status: 'ACTIVE', documentId: '' };
+const emptyForm = { partnerIds: [], agreementType: 'MOU', referenceNumber: '', signingDate: '', effectiveDate: '', expirationDate: '', signatoryName: '', status: 'ACTIVE', documentId: '' };
 const typeLabels = { MOU: 'MOU', MOA: 'MOA', AGREEMENT: 'Agreement' };
 const errorMessage = (error) => error?.response?.data?.message || error?.response?.data?.detail || error?.message || 'Không thể thực hiện thao tác. Vui lòng thử lại.';
 
 function toForm(item) {
   const agreement = normalizeAgreement(item);
-  return { partnerIds: agreement.partnerIds.map(String), agreementType: agreement.agreementType, referenceNumber: agreement.referenceNumber, signingDate: agreement.signingDate, effectiveDate: agreement.effectiveDate, expirationDate: agreement.expirationDate, signatoryPartner: agreement.signatoryPartner, status: agreement.status === 'TERMINATED' || agreement.status === 'ENDED' ? 'TERMINATED' : 'ACTIVE', documentId: agreement.documentId ? String(agreement.documentId) : '' };
+  return { partnerIds: agreement.partnerIds.map(String), agreementType: agreement.agreementType, referenceNumber: agreement.referenceNumber, signingDate: agreement.signingDate, effectiveDate: agreement.effectiveDate, expirationDate: agreement.expirationDate, signatoryName: agreement.signatoryName, status: agreement.status === 'TERMINATED' || agreement.status === 'ENDED' ? 'TERMINATED' : 'ACTIVE', documentId: agreement.documentId ? String(agreement.documentId) : '' };
 }
 
 export default function AgreementFormPage() {
@@ -104,7 +105,7 @@ export default function AgreementFormPage() {
       signingDate: values.signingDate || null,
       effectiveDate: values.effectiveDate,
       expirationDate: values.expirationDate,
-      signatoryPartner: values.signatoryPartner.trim() || null,
+      signatoryName: values.signatoryName.trim() || null,
       status: values.status,
       documentId: values.documentId ? Number(values.documentId) : null,
     };
@@ -131,8 +132,8 @@ export default function AgreementFormPage() {
       <div className="partner-form-section"><h2>Thông tin thỏa thuận</h2><p>Số hiệu cần duy nhất. Ngày hết hạn được dùng để tự tính cảnh báo 30/60/90 ngày.</p><div className="partner-form-grid">
         <fieldset className="partner-form-field agreement-partner-picker" aria-invalid={Boolean(errors.partnerIds)}><legend>Đối tác liên quan *</legend><div>{partners.map((partner) => <label key={partner.id}><input type="checkbox" checked={values.partnerIds.map(String).includes(String(partner.id))} onChange={() => togglePartner(partner.id)} /><span>{partner.partnerName || partner.partner_name || partner.name}</span></label>)}</div>{errors.partnerIds && <small role="alert">{errors.partnerIds}</small>}</fieldset>
         <label className="partner-form-field"><span>Loại thỏa thuận *</span><select name="agreementType" value={values.agreementType} onChange={change}>{Object.entries(typeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <FormField label="Số hiệu thỏa thuận *" name="referenceNumber" value={values.referenceNumber} onChange={change} error={errors.referenceNumber} placeholder="Ví dụ: DUE-SAK-2026-001" />
-        <FormField label="Đại diện phía đối tác" name="signatoryPartner" value={values.signatoryPartner} onChange={change} placeholder="Họ tên người ký" />
+        <FormField label="Số hiệu thỏa thuận *" name="referenceNumber" value={values.referenceNumber} onChange={change} error={errors.referenceNumber} placeholder="Ví dụ: DUE-SAK-2026-001" maxLength={100} />
+        <FormField label="Đại diện ký phía đối tác" name="signatoryName" value={values.signatoryName} onChange={change} placeholder="Họ tên người ký" maxLength={100} />
         <FormField label="Ngày ký" name="signingDate" type="date" value={values.signingDate} onChange={change} error={errors.signingDate} />
         <FormField label="Ngày có hiệu lực *" name="effectiveDate" type="date" value={values.effectiveDate} onChange={change} error={errors.effectiveDate} />
         <FormField label="Ngày hết hạn *" name="expirationDate" type="date" value={values.expirationDate} onChange={change} error={errors.expirationDate} />
@@ -147,5 +148,6 @@ export default function AgreementFormPage() {
 
       <div className="partner-form-actions"><Link className="partner-secondary-button" to={currentPartnerId ? `/partners/${currentPartnerId}` : '/agreements'}>Hủy</Link><button className="partner-primary-button" type="submit" disabled={saving}>{saving ? 'Đang lưu…' : editing ? 'Lưu thay đổi' : 'Tạo thỏa thuận'}</button></div>
     </form>
+    {editing && <div className="partner-form-card"><AgreementWorkflowPanel agreementId={id} /></div>}
   </section>;
 }

@@ -6,6 +6,10 @@ export function normalizeAgreement(item = {}) {
   const partnerNames = item.partnerNames || item.partner_names || relatedPartners.map((row) => row.partnerName || row.partner_name || row.name).filter(Boolean);
   const singlePartnerId = item.partnerId ?? item.partner_id ?? '';
   const singlePartnerName = item.partnerName || item.partner_name || item.partner?.partnerName || item.partner?.partner_name || '';
+  const legacySignatory = item.signatoryPartner ?? item.signatory_partner;
+  const legacySignatoryName = typeof legacySignatory === 'string'
+    ? legacySignatory
+    : legacySignatory?.fullName || legacySignatory?.full_name || '';
   return {
     ...item,
     partnerIds: partnerIds.length ? partnerIds : singlePartnerId !== '' ? [singlePartnerId] : [],
@@ -17,7 +21,7 @@ export function normalizeAgreement(item = {}) {
     signingDate: item.signingDate || item.signing_date || '',
     effectiveDate: item.effectiveDate || item.effective_date || '',
     expirationDate: item.expirationDate || item.expiration_date || item.endDate || item.end_date || '',
-    signatoryPartner: item.signatoryPartner || item.signatory_partner || '',
+    signatoryName: item.signatoryName || item.signatory_name || item.signatoryPartnerName || item.signatory_partner_name || legacySignatoryName,
     documentId: item.documentId ?? item.document_id ?? '',
     status: item.status || 'ACTIVE',
   };

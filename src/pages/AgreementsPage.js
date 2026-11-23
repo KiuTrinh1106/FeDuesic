@@ -39,7 +39,7 @@ export default function AgreementsPage() {
 
   const filtered = useMemo(() => items.filter((item) => {
     const term = query.trim().toLocaleLowerCase('vi');
-    const searchable = `${item.partnerName} ${item.referenceNumber} ${item.agreementType} ${item.signatoryPartner}`.toLocaleLowerCase('vi');
+    const searchable = `${item.partnerName} ${item.referenceNumber} ${item.agreementType} ${item.signatoryName}`.toLocaleLowerCase('vi');
     const computed = agreementStatus(item).code;
     return searchable.includes(term) && (!partnerIdFilter || (item.partnerIds || [item.partnerId]).some((partnerId) => String(partnerId) === partnerIdFilter)) && (!type || item.agreementType === type) && (!status || computed === status);
   }), [items, query, type, status, partnerIdFilter]);
