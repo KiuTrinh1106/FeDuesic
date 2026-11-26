@@ -153,6 +153,29 @@
 .partner-delegations-heading, .delegation-members-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 16px; }
 .partner-delegations-heading h2, .delegation-members-heading h4 { margin: 0; color: #274867; font-size: 17px; }
 .partner-delegations-heading p { margin: 5px 0 0; color: #8290a0; font-size: 13px; }
+.partner-delegations-actions { display: flex; align-items: center; gap: 9px; }
+.delegation-report { padding: 17px; margin-bottom: 16px; border: 1px solid #dfe8f0; border-radius: 7px; background: #f9fbfd; }
+.delegation-report-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.delegation-report-heading h3 { margin: 0; color: #315675; font-size: 16px; }
+.delegation-report-heading p { margin: 5px 0 0; color: #8290a0; font-size: 13px; }
+.delegation-report-heading > button { width: 30px; height: 30px; border: 1px solid #dce5ef; border-radius: 5px; background: #fff; color: #718398; font-size: 20px; cursor: pointer; }
+.delegation-report-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.delegation-report-grid label { display: grid; gap: 6px; color: #536b82; font-size: 13px; font-weight: 600; }
+.delegation-report-grid input { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid #dce5ef; border-radius: 5px; background: #fff; color: #314a64; font: inherit; font-size: 14px; }
+.delegation-report-picker { margin-top: 14px; }
+.delegation-report-picker h4, .delegation-report-preview h4 { margin: 0 0 8px; color: #315675; font-size: 15px; }
+.delegation-report-picker > p { color: #8290a0; font-size: 13px; }
+.delegation-report-picker > label { display: flex; align-items: flex-start; gap: 9px; padding: 10px; margin-bottom: 7px; border: 1px solid #e2eaf2; border-radius: 6px; background: #fff; cursor: pointer; }
+.delegation-report-picker > label.selected { border-color: #769abb; background: #eef5fb; }
+.delegation-report-picker > label strong, .delegation-report-picker > label small { display: block; }
+.delegation-report-picker > label small { margin-top: 4px; color: #74879b; }
+.delegation-report-preview { padding: 12px; margin-top: 12px; border: 1px solid #e2eaf2; border-radius: 6px; background: #fff; }
+.delegation-report-preview > p { margin: 0 0 9px; color: #708297; font-size: 13px; }
+.delegation-report-preview article { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid #edf2f6; color: #536b82; font-size: 13px; }
+.delegation-report-preview article span, .delegation-report-preview article p { color: #74879b; }
+.delegation-report-preview article p { margin: 2px 0 0; }
+.delegation-report-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 14px; }
+.report-alert { margin: 0 0 12px; }
 .delegation-form { padding: 17px; margin-bottom: 16px; border: 1px solid #dfe8f0; border-radius: 7px; background: #f9fbfd; }
 .delegation-form-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .delegation-form-heading h3 { margin: 0; color: #315675; font-size: 16px; }
@@ -181,17 +204,31 @@
 .delegation-table-card td strong { color: #355d7e; font-size: 14px; }
 .delegation-filters { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(150px, .35fr); gap: 12px; margin: 0 0 14px; }
 .delegation-filters label { display: grid; gap: 6px; color: #536b82; font-size: 13px; font-weight: 600; }
-.delegation-detail { padding: 17px; margin-top: 15px; border: 1px solid #dfe8f0; border-radius: 7px; background: #f9fbfd; }
+.delegation-detail { padding: 20px; margin-top: 15px; border: 1px solid #dfe8f0; border-radius: 7px; background: #f9fbfd; }
 .delegation-detail > header { display: flex; justify-content: space-between; gap: 12px; }
-.delegation-detail h3, .delegation-detail h4 { margin: 0 0 6px; color: #315675; }
-.delegation-detail header p, .delegation-detail-grid p { margin: 0; color: #708297; font-size: 13px; }
+.delegation-detail-heading { padding-bottom: 15px; border-bottom: 1px solid #e3ebf2; }
+.delegation-detail-heading h3, .delegation-detail h4 { margin: 0 0 6px; color: #315675; }
+.delegation-detail-heading p { margin: 0; color: #708297; font-size: 13px; }
+.delegation-detail-heading .delegation-detail-eyebrow { margin-bottom: 5px; color: #8193a5; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
 .delegation-detail header > button { width: 30px; height: 30px; border: 1px solid #dce5ef; border-radius: 5px; background: #fff; color: #718398; font-size: 20px; cursor: pointer; }
-.delegation-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 15px 0; }
-.delegation-detail-grid p span { display: block; margin-top: 4px; }
+.delegation-detail-section { padding-top: 17px; }
+.delegation-detail-section > h4 { margin-bottom: 10px; font-size: 15px; }
+.delegation-detail-grid, .delegation-detail-members article > dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 0; }
+.delegation-detail-grid > div, .delegation-detail-members article > dl > div { min-width: 0; padding: 9px 10px; border: 1px solid #e5ecf2; border-radius: 5px; background: #fff; }
+.delegation-detail-grid dt, .delegation-detail-members dt { margin-bottom: 4px; color: #8292a2; font-size: 11px; font-weight: 600; }
+.delegation-detail-grid dd, .delegation-detail-members dd { margin: 0; color: #3e5871; font-size: 13px; overflow-wrap: anywhere; }
+.delegation-detail-related { display: block; }
+.delegation-detail-related + .delegation-detail-related { margin-top: 4px; }
 .delegation-detail-members { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.delegation-detail-members article { padding: 11px; border: 1px solid #e2eaf2; border-radius: 6px; background: #fff; }
-.delegation-detail-members article > span { margin-left: 8px; color: #347258; font-size: 12px; }
+.delegation-detail-members article { padding: 12px; border: 1px solid #e2eaf2; border-radius: 6px; background: #fff; }
+.delegation-detail-members article > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: #355d7e; }
+.delegation-detail-members article > header span { flex: 0 0 auto; color: #347258; font-size: 12px; }
 .delegation-detail-members p, .delegation-detail-members small { display: block; margin: 5px 0 0; color: #74879b; font-size: 12px; }
+.delegation-detail-members article > dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.delegation-detail-members article > dl > div { padding: 7px; }
+.delegation-detail-members dt { font-size: 10px; }
+.delegation-detail-members dd { font-size: 12px; }
+.delegation-detail-members .delegation-passport-note { color: #8a6b40; }
 .partner-timeline-heading { margin-bottom: 22px; }
 .partner-timeline-heading h2 { margin: 0; color: #274867; font-size: 17px; }
 .partner-timeline-heading p { margin: 6px 0 0; color: #8290a0; font-size: 13px; }
@@ -210,8 +247,8 @@
 .partner-timeline-event article p { margin: 7px 0 0; color: #74879b; font-size: 13px; line-height: 1.55; }
 .partner-timeline-event article a { display: inline-block; margin-top: 8px; color: #3a6f9d; font-size: 13px; text-decoration: none; }
 .partner-timeline-event article a:hover { text-decoration: underline; }
-@media (max-width: 850px) { .delegation-member-row { grid-template-columns: repeat(2, minmax(0, 1fr)) 30px; } .delegation-representative { grid-column: span 2; } }
-@media (max-width: 560px) { .delegation-form-grid, .delegation-filters, .delegation-detail-grid, .delegation-detail-members, .delegation-partner-picker > div { grid-template-columns: 1fr; } .delegation-purpose, .delegation-partner-picker { grid-column: auto; } .delegation-member-row { grid-template-columns: 1fr 30px; } .delegation-member-row > label { grid-column: 1; } .delegation-representative { grid-column: 1 !important; } .delegation-remove-member { grid-column: 2; } .partner-delegations-heading { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 850px) { .delegation-member-row { grid-template-columns: repeat(2, minmax(0, 1fr)) 30px; } .delegation-representative { grid-column: span 2; } .delegation-report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .delegation-form-grid, .delegation-filters, .delegation-detail-grid, .delegation-detail-members, .delegation-detail-members article > dl, .delegation-partner-picker > div, .delegation-report-grid { grid-template-columns: 1fr; } .delegation-purpose, .delegation-partner-picker { grid-column: auto; } .delegation-member-row { grid-template-columns: 1fr 30px; } .delegation-member-row > label { grid-column: 1; } .delegation-representative { grid-column: 1 !important; } .delegation-remove-member { grid-column: 2; } .partner-delegations-heading { align-items: flex-start; flex-direction: column; } .partner-delegations-actions { width: 100%; align-items: stretch; flex-direction: column-reverse; } }
 @media (max-width: 560px) { .partner-timeline-list::before { left: 6px; } .partner-timeline-event { grid-template-columns: 1fr; gap: 7px; padding-left: 22px; } .partner-timeline-event time { text-align: left; } .partner-timeline-dot { left: 1px; } .partner-timeline-event-heading { flex-direction: column; gap: 5px; } }
 .partner-back-link { display: inline-block; margin: 0 0 22px; color: #56718e; font-size: 14px; text-decoration: none; }
 .partner-form-heading { margin-bottom: 22px; }

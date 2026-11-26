@@ -169,10 +169,13 @@ CREATE TABLE delegations (
     outgoing_document_id INT NULL,
     external_reference VARCHAR(255) NULL,
     created_by INT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at DATETIME(6) NULL,
     created_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at DATETIME(6) NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
     KEY idx_delegations_dates (start_date, end_date),
+    KEY idx_delegations_is_deleted (is_deleted),
     CONSTRAINT chk_delegations_date_range CHECK (end_date IS NULL OR end_date >= start_date),
     CONSTRAINT fk_delegations_outgoing_doc FOREIGN KEY (outgoing_document_id) REFERENCES documents (id),
     CONSTRAINT fk_delegations_created_by FOREIGN KEY (created_by) REFERENCES users (id)

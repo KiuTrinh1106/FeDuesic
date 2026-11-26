@@ -62,7 +62,27 @@ test('creates, updates, reads, and soft-deletes a delegation without removing it
   await delegationsApi.remove(created.id);
   await expect(delegationsApi.get(created.id)).rejects.toMatchObject({ response: { status: 404 } });
   expect((await delegationsApi.list()).some((row) => row.id === created.id)).toBe(false);
-  expect(JSON.parse(localStorage.getItem(STORAGE_KEY)).find((row) => row.id === created.id).isDeleted).toBe(true);
+  const deleted = JSON.parse(localStorage.getItem(STORAGE_KEY)).find((row) => row.id === created.id);
+  expect(deleted).toMatchObject({ isDeleted: true });
+  expect(deleted.deletedAt).toBeTruthy();
+});
+
+test('normalizes database soft-delete fields and excludes deleted rows', async () => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([{
+    id: 'DEL-LEGACY',
+    delegation_name: 'Đoàn đã xóa',
+    delegation_type: 'INCOMING',
+    start_date: '2027-03-01',
+    is_deleted: 1,
+    deleted_at: '2027-03-02T00:00:00.000Z',
+    members: [],
+  }]));
+
+  expect(await delegationsApi.list()).toEqual([]);
+  expect(JSON.parse(localStorage.getItem(STORAGE_KEY))[0]).toMatchObject({
+    isDeleted: true,
+    deletedAt: '2027-03-02T00:00:00.000Z',
+  });
 });
 
 test('searches the all-partners list by partner name', async () => {
@@ -74,6 +94,42 @@ test('searches the all-partners list by partner name', async () => {
   expect(await screen.findByText('Đoàn hội thảo công nghệ Hanseong')).toBeInTheDocument();
   expect(screen.getByText('Đoàn trao đổi học thuật Sakura')).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByText('Đoàn kết nối nghiên cứu Pacific')).not.toBeInTheDocument());
+});
+
+test('shows complete delegation and member fields in the detail view', async () => {
+  render(<PartnerDelegationsPanel />);
+  await screen.findByText('Đoàn trao đổi học thuật Sakura');
+  fireEvent.click(screen.getByRole('button', { name: 'Xem chi tiết Đoàn trao đổi học thuật Sakura' }));
+
+  const detail = screen.getByRole('region', { name: 'Chi tiết Đoàn trao đổi học thuật Sakura' });
+  [
+    'ID đoàn',
+    'Mã đoàn / số tham chiếu',
+    'Tên đoàn',
+    'Loại đoàn',
+    'Đối tác liên quan',
+    'Ngày bắt đầu',
+    'Ngày kết thúc',
+    'Mục đích / nội dung',
+    'Công văn đi liên kết',
+    'Người tạo (ID)',
+    'Ngày tạo',
+    'Cập nhật lần cuối',
+    'Trạng thái xóa mềm',
+    'Ngày xóa',
+    'Thành viên (4)',
+    'Thứ tự',
+    'ID thành viên',
+    'Ngày sinh',
+    'Giới tính',
+    'Quốc tịch',
+    'Số hộ chiếu',
+    'Chức vụ',
+    'Đơn vị',
+    'Đại diện đoàn',
+  ].forEach((label) => expect(detail).toHaveTextContent(label));
+  expect(detail).toHaveTextContent('Trao đổi chương trình nghiên cứu và học thuật');
+  expect(detail).toHaveTextContent('Thông tin hộ chiếu được che để bảo vệ dữ liệu cá nhân.');
 });
 
 test('creates a schema-aligned delegation with multiple partners and a selected outgoing document', async () => {

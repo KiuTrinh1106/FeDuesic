@@ -2,7 +2,7 @@
 const makeMembers = (code, nationalityCode, count = 3) => Array.from({ length: count }, (_, index) => ({
   id: `${code}-M${index + 1}`,
   fullName: `Khách giả lập ${code}-${String(index + 1).padStart(2, '0')}`,
-  dateOfBirth: `199${index}-0${(index % 8) + 1}-15`,
+  dateOfBirth: `198${index % 10}-0${(index % 8) + 1}-15`,
   gender: index % 2 ? 'FEMALE' : 'MALE',
   nationalityCode,
   passportNumber: `DEMO-${code}-${index + 1}`,
