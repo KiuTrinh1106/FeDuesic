@@ -65,6 +65,7 @@ export function validateDelegationReport(delegations) {
 const noBorder = { top: { style: BorderStyle.NONE, size: 0 }, bottom: { style: BorderStyle.NONE, size: 0 }, left: { style: BorderStyle.NONE, size: 0 }, right: { style: BorderStyle.NONE, size: 0 } };
 const thinBorder = { style: BorderStyle.SINGLE, size: 4, color: '000000' };
 const tableBorders = { top: thinBorder, bottom: thinBorder, left: thinBorder, right: thinBorder, insideHorizontal: thinBorder, insideVertical: thinBorder };
+const bodyFontSize = 26; // 13 pt, matching the supplied official template.
 
 function textCell(text, options = {}) {
   return new TableCell({
@@ -73,14 +74,23 @@ function textCell(text, options = {}) {
     verticalAlign: options.verticalAlign,
     children: [new Paragraph({
       alignment: options.alignment || AlignmentType.LEFT,
-      spacing: { before: 40, after: 40 },
-      children: [new TextRun({ text: String(text ?? ''), size: 20, font: 'Times New Roman', bold: options.bold })],
+      spacing: { before: 0, after: 0 },
+      children: [new TextRun({ text: String(text ?? ''), size: bodyFontSize, font: 'Times New Roman', bold: options.bold })],
     })],
   });
 }
 
-function centered(text) {
-  return new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, size: 22, font: 'Times New Roman', bold: true })] });
+function reportRun(text, options = {}) {
+  return new TextRun({ text, size: bodyFontSize, font: 'Times New Roman', ...options });
+}
+
+function reportParagraph(text, options = {}) {
+  return new Paragraph({
+    alignment: options.alignment,
+    indent: options.indent,
+    spacing: options.spacing || { line: 360 },
+    children: [reportRun(text, { bold: options.bold, italics: options.italics })],
+  });
 }
 
 export async function createDelegationReport({ delegations, referenceNumber, documentDate }) {
@@ -111,44 +121,66 @@ export async function createDelegationReport({ delegations, referenceNumber, doc
     const purpose = delegation.purpose || '—';
     return [
       new Paragraph({
-        spacing: { before: 120, after: 60 },
-        children: [new TextRun({ text: `Thời gian và địa điểm làm việc ${delegations.length > 1 ? `(đoàn ${index + 1}: ${name})` : ''}:`, bold: true, size: 22, font: 'Times New Roman' }),
-          new TextRun({ text: ` ${formatVisitDate(delegation)} tại Trường Đại học Kinh tế – Đại học Đà Nẵng`, size: 22, font: 'Times New Roman' })],
+        spacing: { before: 120, after: 0, line: 360 },
+        children: [reportRun(`Thời gian và địa điểm làm việc ${delegations.length > 1 ? `(đoàn ${index + 1}: ${name})` : ''}:`, { bold: true }),
+          reportRun(` ${formatVisitDate(delegation)} tại Trường Đại học Kinh tế – Đại học Đà Nẵng`)],
       }),
       new Paragraph({
-        spacing: { after: 60 },
-        children: [new TextRun({ text: 'Nội dung làm việc:', bold: true, size: 22, font: 'Times New Roman' }),
-          new TextRun({ text: ` ${purpose}`, size: 22, font: 'Times New Roman' })],
+        alignment: AlignmentType.JUSTIFIED,
+        indent: { firstLine: 567 },
+        spacing: { after: 0, line: 360 },
+        children: [reportRun('Nội dung làm việc:', { bold: true }), reportRun(` ${purpose}`)],
       }),
     ];
   });
 
   const doc = new Document({
     sections: [{
-      properties: { page: { margin: { top: 720, right: 720, bottom: 720, left: 720 } } },
+      properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 964, right: 1134, bottom: 1020, left: 1417 } } },
       children: [
         new Table({
           borders: noBorder,
           width: { size: 100, type: WidthType.PERCENTAGE },
+          columnWidths: [4900, 7006],
           rows: [new TableRow({ children: [
-            new TableCell({ borders: noBorder, width: { size: 42, type: WidthType.PERCENTAGE }, children: [centered('ĐẠI HỌC ĐÀ NẴNG'), centered('TRƯỜNG ĐẠI HỌC KINH TẾ')] }),
-            new TableCell({ borders: noBorder, width: { size: 58, type: WidthType.PERCENTAGE }, children: [centered('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM'), centered('Độc lập – Tự do – Hạnh phúc')] }),
+            new TableCell({ borders: noBorder, width: { size: 4900, type: WidthType.DXA }, children: [
+              new Paragraph({ alignment: AlignmentType.CENTER, spacing: { line: 360 }, children: [reportRun('ĐẠI HỌC ĐÀ NẴNG')] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, spacing: { line: 360 }, children: [reportRun('TRƯỜNG ĐẠI HỌC KINH TẾ', { bold: true })] }),
+              new Paragraph({ spacing: { before: 160, line: 360 }, children: [reportRun(`Số: ${String(referenceNumber || '').trim()}`)] }),
+              new Paragraph({ spacing: { line: 360 }, children: [reportRun('V/v thông báo đoàn khách nước ngoài đến làm việc')] }),
+            ] }),
+            new TableCell({ borders: noBorder, width: { size: 7006, type: WidthType.DXA }, children: [
+              new Paragraph({ alignment: AlignmentType.CENTER, spacing: { line: 360 }, children: [reportRun('CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM', { bold: true })] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, spacing: { line: 360 }, children: [reportRun('Độc lập – Tự do – Hạnh phúc', { bold: true })] }),
+              new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 160, line: 360 }, children: [reportRun(documentDate ? formatVietnameseDate(documentDate) : 'Đà Nẵng, ngày .... tháng .... năm ......')] }),
+            ] }),
           ] })],
         }),
-        new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 160 }, children: [new TextRun({ text: `Số: ${String(referenceNumber || '').trim()}`, size: 22, font: 'Times New Roman' })] }),
-        new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: -360 }, children: [new TextRun({ text: documentDate ? formatVietnameseDate(documentDate) : 'Đà Nẵng, ngày .... tháng .... năm ......', size: 22, font: 'Times New Roman', italics: true })] }),
-        new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before: 220 }, children: [new TextRun({ text: 'Kính gửi:', bold: true, size: 22, font: 'Times New Roman' })] }),
+        reportParagraph('Kính gửi:', { bold: true, indent: { left: 680 }, spacing: { before: 160, after: 40, line: 360 } }),
         ...[
           'Phòng Quản lý Xuất Nhập cảnh – Công an thành phố Đà Nẵng;',
           'Phòng An ninh Chính trị nội bộ – Công an thành phố Đà Nẵng;',
           'Sở Ngoại vụ thành phố Đà Nẵng.',
-        ].map((line) => new Paragraph({ indent: { left: 500 }, spacing: { after: 20 }, children: [new TextRun({ text: line, size: 22, font: 'Times New Roman' })] })),
-        new Paragraph({ spacing: { before: 180, after: 100 }, children: [new TextRun({ text: 'Thực hiện Luật số 47/2014/QH13 ngày 16/6/2014 của Quốc hội Khóa XIII về nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài tại Việt Nam, Trường Đại học Kinh tế – Đại học Đà Nẵng xin kính báo đoàn khách nước ngoài đến làm việc, nội dung cụ thể như sau:', size: 22, font: 'Times New Roman' })] }),
-        new Paragraph({ spacing: { before: 100, after: 80 }, children: [new TextRun({ text: 'Thành phần đoàn khách:', bold: true, size: 22, font: 'Times New Roman' })] }),
-        new Table({ borders: tableBorders, width: { size: 100, type: WidthType.PERCENTAGE }, rows: headerRows }),
+        ].map((line) => reportParagraph(line, { indent: { left: 680 }, spacing: { after: 0, line: 360 } })),
+        reportParagraph('Thực hiện Luật số 47/2014/QH13 ngày 16/6/2014 của Quốc hội Khóa XIII về nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài tại Việt Nam, Trường Đại học Kinh tế – Đại học Đà Nẵng xin kính báo đoàn khách nước ngoài đến làm việc, nội dung cụ thể như sau:', { alignment: AlignmentType.JUSTIFIED, indent: { firstLine: 567 }, spacing: { before: 140, line: 360 } }),
+        reportParagraph('Thành phần đoàn khách:', { spacing: { before: 60, line: 360 } }),
+        new Table({ borders: tableBorders, width: { size: 100, type: WidthType.PERCENTAGE }, columnWidths: [520, 1860, 1190, 950, 1420, 1600, 4366], rows: headerRows }),
         ...workSections,
-        new Paragraph({ spacing: { before: 180 }, children: [new TextRun({ text: 'Chúng tôi xin báo cáo và đề nghị Quý Cơ quan quan tâm, giúp đỡ. Nếu khách có thay đổi chương trình hoạt động hoặc cần giải quyết thủ tục có liên quan, chúng tôi sẽ kịp thời có văn bản thông báo bổ sung.', size: 22, font: 'Times New Roman' })] }),
-        new Paragraph({ alignment: AlignmentType.RIGHT, spacing: { before: 120 }, children: [new TextRun({ text: 'Trân trọng./.', size: 22, font: 'Times New Roman' })] }),
+        reportParagraph('Chúng tôi xin báo cáo và đề nghị Quý Cơ quan quan tâm, giúp đỡ. Nếu khách có thay đổi chương trình hoạt động hoặc cần giải quyết thủ tục có liên quan, chúng tôi sẽ kịp thời có văn bản thông báo bổ sung.', { alignment: AlignmentType.JUSTIFIED, indent: { firstLine: 567 }, spacing: { before: 140, line: 360 } }),
+        reportParagraph('Trân trọng./.', { indent: { left: 567 }, spacing: { before: 100, line: 360 } }),
+        new Table({ borders: noBorder, width: { size: 100, type: WidthType.PERCENTAGE }, columnWidths: [4900, 7006], rows: [new TableRow({ children: [
+          new TableCell({ borders: noBorder, width: { size: 4900, type: WidthType.DXA }, children: [
+            reportParagraph('Nơi nhận:', { spacing: { before: 100, line: 300 } }),
+            ...['- Như trên;', '- Ban KH&HTQT (để báo cáo);', '- Lưu VT, KH&HTQT.'].map((line) => reportParagraph(line, { spacing: { line: 300 } })),
+          ] }),
+          new TableCell({ borders: noBorder, width: { size: 7006, type: WidthType.DXA }, children: [
+            reportParagraph('TL. HIỆU TRƯỞNG', { alignment: AlignmentType.CENTER, bold: true, spacing: { before: 100, line: 300 } }),
+            reportParagraph('KT. TRƯỞNG PHÒNG KH&HTQT', { alignment: AlignmentType.CENTER, bold: true, spacing: { line: 300 } }),
+            reportParagraph('PHÓ TRƯỞNG PHÒNG', { alignment: AlignmentType.CENTER, bold: true, spacing: { line: 300 } }),
+            ...Array.from({ length: 3 }, () => reportParagraph('', { spacing: { line: 300 } })),
+            reportParagraph('TS. Bùi Huỳnh Nguyên', { alignment: AlignmentType.CENTER, bold: true, spacing: { line: 300 } }),
+          ] }),
+        ] })] }),
       ],
     }],
   });

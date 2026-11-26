@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ConfirmDialog from '../common/ConfirmDialog';
 import delegationsApi from '../../features/partners/delegationsApi';
 import documentsApi from '../../features/documents/documentsApi';
@@ -21,7 +21,6 @@ const emptyForm = (partnerId) => ({
 });
 const getError = (error) => error?.response?.data?.message || error?.message || 'Không thể thực hiện thao tác.';
 const searchable = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('vi');
-const maskPassport = (value) => value ? `••••${String(value).slice(-4)}` : '';
 const rowsOf = (result) => Array.isArray(result) ? result : result?.items || result?.content || [];
 const partnerIdsOf = (item) => {
   const ids = item.partnerIds || item.partner_ids;
@@ -49,6 +48,10 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [detailId, setDetailId] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState('');
+  const detailRequest = useRef(0);
+  const detailPanelRef = useRef(null);
   const [query, setQuery] = useState('');
   const [yearFilter, setYearFilter] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
@@ -84,6 +87,10 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [partnerId]);
+
+  useEffect(() => {
+    if (detailId) detailPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [detailId]);
 
   const partnersById = useMemo(() => new Map(partners.map((item) => [String(item.id), item])), [partners]);
   const partnerFor = useCallback((item) => {
@@ -205,6 +212,28 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
       setFormOpen(false);
     } catch (err) { setError(getError(err)); }
     finally { setSaving(false); }
+  }
+
+  async function openDetail(item) {
+    if (String(detailId) === String(item.id)) {
+      detailRequest.current += 1;
+      setDetailId(null);
+      setDetailLoading(false);
+      setDetailError('');
+      return;
+    }
+    const requestId = ++detailRequest.current;
+    setDetailId(item.id);
+    setDetailLoading(true);
+    setDetailError('');
+    try {
+      const fullDelegation = await delegationsApi.get(item.id);
+      setItems((current) => current.map((row) => String(row.id) === String(item.id) ? fullDelegation : row));
+    } catch (err) {
+      if (requestId === detailRequest.current) setDetailError(getError(err));
+    } finally {
+      if (requestId === detailRequest.current) setDetailLoading(false);
+    }
   }
 
   async function remove() {
@@ -343,22 +372,25 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
       <label>Tìm đoàn / đối tác / quốc gia<input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nhập tên, mã đoàn hoặc quốc gia" /></label>
       <label>Năm<select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)}><option value="">Tất cả năm</option>{years.map((year) => <option key={year} value={year}>{year}</option>)}</select></label>
     </div>
-    <div className="partner-table-card delegation-table-card">{loading ? <div className="partner-loading">Đang tải danh sách đoàn…</div> : filteredItems.length ? <div className="partner-table-scroll"><table className="partner-table"><thead><tr><th>MÃ / TÊN ĐOÀN</th><th>ĐỐI TÁC</th><th>THỜI GIAN</th><th>THÀNH VIÊN</th><th /></tr></thead><tbody>{filteredItems.map((item) => <tr key={item.id}>
-      <td><strong>{item.delegationName || item.delegation_name}</strong><small>{item.delegationCode || item.delegation_code || 'Chưa có mã'}</small></td>
+    <div className="partner-table-card delegation-table-card">{loading ? <div className="partner-loading">Đang tải danh sách đoàn…</div> : filteredItems.length ? <div className="partner-table-scroll"><table className="partner-table"><thead><tr><th>MÃ / TÊN ĐOÀN</th><th>ĐỐI TÁC</th><th>THỜI GIAN</th><th>THÀNH VIÊN</th><th /></tr></thead><tbody>{filteredItems.map((item) => <Fragment key={item.id}>
+    <tr>
+      <td><button type="button" className="delegation-name-link" onClick={() => openDetail(item)} aria-expanded={String(detailId) === String(item.id)} aria-label={`Xem chi tiết đoàn ${item.delegationName || item.delegation_name}`}><strong>{item.delegationName || item.delegation_name}</strong></button><small>{item.delegationCode || item.delegation_code || 'Chưa có mã'}</small></td>
       <td>{partnerFor(item).name}</td>
       <td>{formatDate(item.startDate || item.start_date)} – {formatDate(item.endDate || item.end_date)}</td>
       <td>{item.members?.length ?? 0}</td>
-      <td><div className="partner-row-actions"><button type="button" title="Xem chi tiết" aria-label={`Xem chi tiết ${item.delegationName || item.delegation_name}`} onClick={() => setDetailId(String(detailId) === String(item.id) ? null : item.id)}>⌕</button><button type="button" title="Chỉnh sửa" aria-label="Chỉnh sửa đoàn" onClick={() => openEdit(item)}>✎</button><button type="button" title="Xóa mềm" aria-label="Xóa đoàn" onClick={() => setDeleteTarget(item)}>⌫</button></div></td>
-    </tr>)}</tbody></table></div> : <div className="partner-empty"><span aria-hidden="true">♧</span><h2>{items.length ? 'Không có đoàn phù hợp' : 'Chưa có đoàn khách'}</h2><p>{items.length ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Thêm đoàn đến để lưu thông tin chuyến thăm và thành phần đoàn cho đối tác.'}</p>{!items.length && <button type="button" className="partner-secondary-button" onClick={openCreate}>＋ Thêm đoàn</button>}</div>}</div>
-    {detail && <section className="delegation-detail" aria-label={`Chi tiết ${detail.delegationName || detail.delegation_name}`}>
+      <td><div className="partner-row-actions"><button type="button" className="delegation-toggle-button" title={String(detailId) === String(item.id) ? 'Thu gọn chi tiết' : 'Mở rộng chi tiết'} aria-label={String(detailId) === String(item.id) ? 'Thu gọn chi tiết' : `Mở rộng chi tiết ${item.delegationName || item.delegation_name}`} aria-expanded={String(detailId) === String(item.id)} onClick={() => openDetail(item)}>{String(detailId) === String(item.id) ? 'Thu gọn ▲' : 'Mở rộng ▼'}</button><button type="button" title="Chỉnh sửa" aria-label="Chỉnh sửa đoàn" onClick={() => openEdit(item)}>✎</button><button type="button" title="Xóa mềm" aria-label="Xóa đoàn" onClick={() => setDeleteTarget(item)}>⌫</button></div></td>
+    </tr>
+    {detail && String(detail.id) === String(item.id) && <tr key={`${item.id}-detail`} className="delegation-detail-row"><td colSpan={5} className="delegation-detail-inline-cell"><section ref={detailPanelRef} className="delegation-detail" aria-label={`Chi tiết ${detail.delegationName || detail.delegation_name}`} aria-live="polite" tabIndex={-1}>
       <header className="delegation-detail-heading">
         <div>
           <p className="delegation-detail-eyebrow">CHI TIẾT ĐOÀN KHÁCH · #{detail.id}</p>
           <h3>{detail.delegationName || detail.delegation_name}</h3>
           <p>{detail.externalReference || detail.external_reference || detail.delegationCode || detail.delegation_code || 'Chưa có mã đoàn'}</p>
         </div>
-        <button type="button" onClick={() => setDetailId(null)} aria-label="Đóng chi tiết">×</button>
+        <button type="button" onClick={() => openDetail(detail)} aria-label="Thu gọn chi tiết">×</button>
       </header>
+      {detailLoading && <p className="delegation-detail-status" role="status">Đang tải đầy đủ thông tin đoàn và thành viên…</p>}
+      {detailError && <p className="delegation-detail-error" role="alert">{detailError}</p>}
       <section className="delegation-detail-section" aria-labelledby="delegation-basic-info">
         <h4 id="delegation-basic-info">Thông tin đoàn</h4>
         <dl className="delegation-detail-grid">
@@ -383,7 +415,7 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
         <div className="delegation-detail-members">{(detail.members || detail.delegationMembers || detail.delegation_members || []).map((member, index) => {
           const ordinal = member.ordinalNumber ?? member.ordinal_number ?? index + 1;
           const nationality = member.nationalityCode || member.nationality_code || member.nationality || member.nationalityName || member.nationality_name;
-          const passport = maskPassport(member.passportNumber || member.passport_number);
+          const passport = member.passportNumber || member.passport_number || '';
           const isRepresentative = member.isRepresentative ?? member.is_representative;
           return <article key={member.id || ordinal}>
             <header><strong>{member.fullName || member.full_name || 'Chưa có họ tên'}</strong>{isRepresentative ? <span>Trưởng đoàn</span> : null}</header>
@@ -399,11 +431,11 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
               <div><dt>Đại diện đoàn</dt><dd>{isRepresentative ? 'Có' : 'Không'}</dd></div>
               <div><dt>Ngày tạo</dt><dd>{member.createdAt || member.created_at ? formatDate(member.createdAt || member.created_at, { dateStyle: 'medium', timeStyle: 'short' }) : '—'}</dd></div>
             </dl>
-            {passport && <small className="delegation-passport-note">Thông tin hộ chiếu được che để bảo vệ dữ liệu cá nhân.</small>}
           </article>;
         })}</div>
       </section>
-    </section>}
+    </section></td></tr>}
+    </Fragment>)}</tbody></table></div> : <div className="partner-empty"><span aria-hidden="true">♧</span><h2>{items.length ? 'Không có đoàn phù hợp' : 'Chưa có đoàn khách'}</h2><p>{items.length ? 'Thử đổi từ khóa hoặc bộ lọc.' : 'Thêm đoàn đến để lưu thông tin chuyến thăm và thành phần đoàn cho đối tác.'}</p>{!items.length && <button type="button" className="partner-secondary-button" onClick={openCreate}>＋ Thêm đoàn</button>}</div>}</div>
     <ConfirmDialog open={Boolean(deleteTarget)} title="Xóa mềm đoàn khách?" onCancel={() => setDeleteTarget(null)} onConfirm={remove}>Thông tin đoàn “{deleteTarget?.delegationName || deleteTarget?.delegation_name}” sẽ được ẩn khỏi danh sách mock, không xóa khỏi bộ nhớ trình duyệt.</ConfirmDialog>
   </section>;
 }
