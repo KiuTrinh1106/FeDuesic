@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import formatDate from '../utils/formatDate';
+import DashboardWorldMap from '../components/DashboardWorldMap';
 
 const periods = {
   month: { label: '30 ngày qua', partners: 4, agreements: 2 },
@@ -158,9 +159,13 @@ export default function DashboardPage() {
       </article>
     </div>
 
+    <DashboardWorldMap />
+
     <article className="dashboard-panel dashboard-expiring-panel">
       <header className="dashboard-panel-heading"><div><div className="dashboard-title-with-icon"><span className="dashboard-mini-icon"><Icon name="alert" /></span><h2>Thỏa thuận sắp đến hạn</h2></div><p>Các MOU/MOA cần được theo dõi trong 90 ngày tới</p></div><Link className="dashboard-text-link" to="/agreements">Xem tất cả <span aria-hidden="true">→</span></Link></header>
       <div className="dashboard-expiring-table-wrap"><table className="dashboard-expiring-table"><thead><tr><th>ĐỐI TÁC</th><th>LOẠI</th><th>SỐ HIỆU</th><th>NGÀY HẾT HẠN</th><th>TÌNH TRẠNG</th></tr></thead><tbody>{expiringItems.map((item) => <tr key={item.id}><td><Link to="/agreements">{item.partner}</Link></td><td><span className="dashboard-type-pill">{item.type}</span></td><td className="dashboard-reference">{item.reference}</td><td>{formatDate(item.expires, { day: '2-digit', month: 'short', year: 'numeric' })}</td><td><span className={`dashboard-deadline ${item.days <= 30 ? 'urgent' : ''}`}><i />Còn {item.days} ngày</span></td></tr>)}</tbody></table></div>
     </article>
   </section>;
 }
+
+

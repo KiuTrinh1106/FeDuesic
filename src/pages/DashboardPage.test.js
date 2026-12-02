@@ -20,4 +20,6 @@ test('shows requested KPI cards and all dashboard charts', () => {
   expect(screen.getByRole('img', { name: 'Biểu đồ cột số thỏa thuận theo năm' })).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Biểu đồ tròn cơ cấu đối tác theo quốc gia' })).toBeInTheDocument();
   expect(screen.queryByText('Dự án theo lĩnh vực')).not.toBeInTheDocument();
+  expect(screen.getByTitle('Bản đồ mạng lưới đối tác quốc tế')).toHaveAttribute('srcdoc');
 });
+

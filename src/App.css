@@ -428,6 +428,22 @@
 .dashboard-pie-legend li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dashboard-pie-legend li > strong { color: #466985; font-size: 10px; text-align: right; }
 .dashboard-pie-legend .dashboard-pie-total { display: flex; justify-content: space-between; padding-top: 8px; margin-top: 2px; border-top: 1px solid #eef2f6; color: #8796a5; }
+.dashboard-map-panel { padding: 19px 20px 16px; }
+.dashboard-map-legend { display: flex; flex-wrap: wrap; gap: 12px; color: #71879d; font-size: 11px; }
+.dashboard-map-legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dashboard-map-legend i { width: 9px; height: 9px; border-radius: 50%; }
+.dashboard-map-legend-partner { background: #60a5fa; }
+.dashboard-map-legend-origin { background: #ea580c; }
+.dashboard-map-viewport { overflow: hidden; margin-top: 14px; border-radius: 6px; background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #e8eef5 100%); }
+.dashboard-map-viewport svg { display: block; width: 100%; height: auto; }
+.dashboard-map-sphere { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+.dashboard-map-graticule { stroke: #cbd5e1; stroke-dasharray: 3 4; stroke-opacity: .55; stroke-width: .8; }
+.dashboard-map-country { stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; transition: filter .2s ease; }
+.dashboard-map-country:hover { filter: brightness(.97); stroke: #2563eb; }
+.dashboard-map-connection { fill: none; stroke: #4b8ac4; stroke-dasharray: 4 3; stroke-opacity: .55; stroke-width: 1.5; }
+.dashboard-map-partner-marker { fill: #2563eb; stroke: #fff; stroke-width: 2; }
+.dashboard-map-marker-count { fill: #fff; font-size: 8px; font-weight: 700; text-anchor: middle; }
+.dashboard-map-origin-marker { fill: #ea580c; stroke: #fff; stroke-width: 2.5; }
 .dashboard-expiring-panel { padding-top: 18px; }
 .dashboard-expiring-panel .dashboard-panel-heading { padding: 0 20px 15px; }
 .dashboard-title-with-icon { display: flex; align-items: center; gap: 8px; }
@@ -1096,3 +1112,9 @@
     padding-left: 23px;
   }
 }
+
+.dashboard-map-page { gap: 0; }
+.dashboard-map-embed { width: 100%; min-height: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.dashboard-map-embed iframe { display: block; width: 100%; height: 960px; border: 0; }
+@media (max-width: 760px) { .dashboard-map-embed iframe { height: 1050px; } }
+
