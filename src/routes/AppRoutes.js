@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import MainLayout from '../layouts/MainLayout';
+import ModuleTabs from '../layouts/ModuleTabs';
 import AdminPage from '../pages/AdminPage';
 import AuditLogsPage from '../pages/AuditLogsPage';
 import AdminUsersPage from '../pages/AdminUsersPage';
@@ -34,15 +35,20 @@ export default function AppRoutes() {
         <Route element={<RoleRoute roles={[USER_ROLES.ADMIN, USER_ROLES.STAFF]} />}>
         <Route element={<MainLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="partners" element={<PartnersPage />} />
-          <Route path="partners/new" element={<PartnerFormPage />} />
-          <Route path="partners/:id/edit" element={<PartnerFormPage />} />
-          <Route path="partners/:id" element={<PartnerDetailPage />} />
-          <Route path="delegations" element={<DelegationsPage />} />
-          <Route path="agreements" element={<AgreementsPage />} />
-          <Route path="agreements/new" element={<AgreementFormPage />} />
-          <Route path="agreements/:id/edit" element={<AgreementFormPage />} />
+          <Route element={<ModuleTabs moduleKey="overview" />}>
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="reports" element={<ReportsPage />} />
+          </Route>
+          <Route element={<ModuleTabs moduleKey="partners" />}>
+            <Route path="partners" element={<PartnersPage />} />
+            <Route path="partners/new" element={<PartnerFormPage />} />
+            <Route path="partners/:id/edit" element={<PartnerFormPage />} />
+            <Route path="partners/:id" element={<PartnerDetailPage />} />
+            <Route path="delegations" element={<DelegationsPage />} />
+            <Route path="agreements" element={<AgreementsPage />} />
+            <Route path="agreements/new" element={<AgreementFormPage />} />
+            <Route path="agreements/:id/edit" element={<AgreementFormPage />} />
+          </Route>
           <Route path="documents" element={<DocumentsPage />} />
           <Route path="documents/new" element={<DocumentFormPage />} />
           <Route path="documents/:id/edit" element={<DocumentFormPage />} />
@@ -50,11 +56,12 @@ export default function AppRoutes() {
           <Route path="projects/new" element={<ProjectFormPage />} />
           <Route path="projects/:id/edit" element={<ProjectFormPage />} />
           <Route path="projects/:id" element={<ProjectDetailPage />} />
-          <Route path="reports" element={<ReportsPage />} />
           <Route element={<RoleRoute roles={[USER_ROLES.ADMIN]} />}>
-            <Route path="admin" element={<AdminPage />} />
-            <Route path="admin/users" element={<AdminUsersPage />} />
-            <Route path="admin/audit-logs" element={<AuditLogsPage />} />
+            <Route element={<ModuleTabs moduleKey="admin" />}>
+              <Route path="admin" element={<AdminPage />} />
+              <Route path="admin/users" element={<AdminUsersPage />} />
+              <Route path="admin/audit-logs" element={<AuditLogsPage />} />
+            </Route>
           </Route>
         </Route>
         </Route>

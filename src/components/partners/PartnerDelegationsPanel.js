@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ConfirmDialog from '../common/ConfirmDialog';
+import { ChevronIcon, TrashIcon } from '../common/ActionIcons';
 import delegationsApi from '../../features/partners/delegationsApi';
 import documentsApi from '../../features/documents/documentsApi';
 import { NATIONALITY_OPTIONS, nationalityCode } from '../../features/partners/delegationUtils';
@@ -378,7 +379,7 @@ export default function PartnerDelegationsPanel({ partnerId, partnerName = '', p
       <td>{partnerFor(item).name}</td>
       <td>{formatDate(item.startDate || item.start_date)} – {formatDate(item.endDate || item.end_date)}</td>
       <td>{item.members?.length ?? 0}</td>
-      <td><div className="partner-row-actions"><button type="button" className="delegation-toggle-button" title={String(detailId) === String(item.id) ? 'Thu gọn chi tiết' : 'Mở rộng chi tiết'} aria-label={String(detailId) === String(item.id) ? 'Thu gọn chi tiết' : `Mở rộng chi tiết ${item.delegationName || item.delegation_name}`} aria-expanded={String(detailId) === String(item.id)} onClick={() => openDetail(item)}>{String(detailId) === String(item.id) ? 'Thu gọn ▲' : 'Mở rộng ▼'}</button><button type="button" title="Chỉnh sửa" aria-label="Chỉnh sửa đoàn" onClick={() => openEdit(item)}>✎</button><button type="button" title="Xóa mềm" aria-label="Xóa đoàn" onClick={() => setDeleteTarget(item)}>⌫</button></div></td>
+      <td><div className="partner-row-actions"><button type="button" className="delegation-toggle-button" title={String(detailId) === String(item.id) ? 'Thu gọn chi tiết' : 'Mở rộng chi tiết'} aria-label={String(detailId) === String(item.id) ? 'Thu gọn chi tiết' : `Mở rộng chi tiết ${item.delegationName || item.delegation_name}`} aria-expanded={String(detailId) === String(item.id)} onClick={() => openDetail(item)}>{String(detailId) === String(item.id) ? 'Thu gọn' : 'Mở rộng'}<ChevronIcon /></button><button type="button" title="Chỉnh sửa" aria-label="Chỉnh sửa đoàn" onClick={() => openEdit(item)}>✎</button><button type="button" title="Xóa mềm" aria-label="Xóa đoàn" onClick={() => setDeleteTarget(item)}><TrashIcon /></button></div></td>
     </tr>
     {detail && String(detail.id) === String(item.id) && <tr key={`${item.id}-detail`} className="delegation-detail-row"><td colSpan={5} className="delegation-detail-inline-cell"><section ref={detailPanelRef} className="delegation-detail" aria-label={`Chi tiết ${detail.delegationName || detail.delegation_name}`} aria-live="polite" tabIndex={-1}>
       <header className="delegation-detail-heading">

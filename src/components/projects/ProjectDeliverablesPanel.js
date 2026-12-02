@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { TrashIcon } from '../common/ActionIcons';
 import documentsApi from '../../features/documents/documentsApi';
 import projectDeliverablesApi from '../../features/projects/projectDeliverablesApi';
 
@@ -112,7 +113,7 @@ export default function ProjectDeliverablesPanel({ projectId }) {
       <td><strong>{item.name}</strong><small>{item.deliverableType || item.deliverable_type}</small></td>
       <td>{date(item.deadline)}</td><td>{date(item.submissionDate || item.submission_date)}</td><td>{item.status || '—'}</td>
       <td>{item.documentId || item.document_id ? <a href="/documents">{documentName(documents.find((document) => String(document.id) === String(item.documentId || item.document_id)) || { id: item.documentId || item.document_id })}</a> : '—'}</td>
-      <td><div className="partner-row-actions"><button type="button" onClick={() => openEdit(item)} aria-label="Sửa mốc bàn giao">✎</button><button type="button" onClick={() => remove(item)} aria-label="Xóa mốc bàn giao">⌫</button></div></td>
+      <td><div className="partner-row-actions"><button type="button" onClick={() => openEdit(item)} aria-label="Sửa mốc bàn giao">✎</button><button type="button" onClick={() => remove(item)} aria-label="Xóa mốc bàn giao"><TrashIcon /></button></div></td>
     </tr>) : <tr><td colSpan="6" className="project-empty-cell">Chưa có mốc bàn giao hoặc báo cáo.</td></tr>}</tbody></table></div>}
   </article>;
 }

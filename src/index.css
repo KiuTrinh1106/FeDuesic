@@ -6,9 +6,13 @@
   --font-size-section: 16px;
   --font-size-page-title: 26px;
   --font-size-small: 13px;
-  --color-link-primary: #22166b;
-  --color-heading: #222222;
-  --color-body: #172b45;
+  --color-enterprise: #2563eb;
+  --color-sidebar: #eef2f7;
+  --color-border: #d1d9e6;
+  --color-muted: #6b7280;
+  --color-link-primary: var(--color-enterprise);
+  --color-heading: #20242b;
+  --color-body: #20242b;
 }
 
 * {
@@ -73,6 +77,6 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 2px solid #4381bd;
+  outline: 2px solid var(--color-enterprise);
   outline-offset: 2px;
 }

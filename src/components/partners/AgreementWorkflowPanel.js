@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { TrashIcon } from '../common/ActionIcons';
 import agreementWorkflowsApi from '../../features/partners/agreementWorkflowsApi';
 import formatDate from '../../utils/formatDate';
 
@@ -84,7 +85,7 @@ export default function AgreementWorkflowPanel({ agreementId }) {
     </form>}
     {loading ? <div className="partner-loading" role="status">Đang tải các bước xử lý…</div> : items.length ? <div className="partner-table-scroll"><table className="partner-table agreement-workflow-table"><thead><tr><th>BƯỚC XỬ LÝ</th><th>TRẠNG THÁI</th><th>GHI CHÚ</th><th>CẬP NHẬT</th><th /></tr></thead><tbody>{items.map((item) => <tr key={item.id}>
       <td>{item.stageName || item.stage_name}</td><td>{item.status}</td><td>{item.note || '—'}</td><td>{formatDate(item.updatedAt || item.updated_at)}</td>
-      <td><div className="partner-row-actions"><button type="button" onClick={() => openEdit(item)} aria-label="Sửa bước xử lý">✎</button><button type="button" onClick={() => remove(item)} aria-label="Xóa bước xử lý">⌫</button></div></td>
+      <td><div className="partner-row-actions"><button type="button" onClick={() => openEdit(item)} aria-label="Sửa bước xử lý">✎</button><button type="button" onClick={() => remove(item)} aria-label="Xóa bước xử lý"><TrashIcon /></button></div></td>
     </tr>)}</tbody></table></div> : <div className="partner-empty"><span aria-hidden="true">↻</span><h2>Chưa có bước xử lý</h2><p>Thêm các bước để theo dõi tiến độ xét duyệt và ký kết.</p></div>}
   </section>;
 }

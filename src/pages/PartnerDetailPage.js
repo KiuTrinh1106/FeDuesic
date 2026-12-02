@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { TrashIcon } from '../components/common/ActionIcons';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import Spinner from '../components/common/Spinner';
 import StatusBadge from '../components/common/StatusBadge';
@@ -73,7 +74,7 @@ export default function PartnerDetailPage() {
         {agreements.length ? <div className="partner-table-scroll"><table className="partner-table partner-agreements-table"><thead><tr><th>SỐ HIỆU</th><th>LOẠI</th><th>NGÀY HẾT HẠN</th><th>TÌNH TRẠNG</th><th><span className="visually-hidden">Thao tác</span></th></tr></thead><tbody>{agreements.map((item) => {
           const status = agreementStatus(item);
           const tone = status.code === 'EXPIRED' ? 'expired' : status.code === 'TERMINATED' ? 'terminated' : status.code === 'EXPIRING' ? 'expiring' : 'active';
-          return <tr key={item.id}><td><strong>{item.referenceNumber}</strong></td><td>{item.agreementType}</td><td>{formatDate(item.expirationDate)}</td><td><span className={`agreement-status-pill ${tone}`}><i />{status.label}{status.days != null && status.days >= 0 && status.days <= 90 ? ` · Mức ${status.level} ngày · còn ${status.days} ngày` : ''}</span></td><td><div className="partner-row-actions"><Link to={`/agreements/${item.id}/edit`} aria-label={`Sửa ${item.referenceNumber}`} title="Chỉnh sửa">✎</Link><button type="button" onClick={() => setPendingDelete(item)} aria-label={`Xóa ${item.referenceNumber}`} title="Xóa mềm">⌫</button></div></td></tr>;
+          return <tr key={item.id}><td><strong>{item.referenceNumber}</strong></td><td>{item.agreementType}</td><td>{formatDate(item.expirationDate)}</td><td><span className={`agreement-status-pill ${tone}`}><i />{status.label}{status.days != null && status.days >= 0 && status.days <= 90 ? ` · Mức ${status.level} ngày · còn ${status.days} ngày` : ''}</span></td><td><div className="partner-row-actions"><Link to={`/agreements/${item.id}/edit`} aria-label={`Sửa ${item.referenceNumber}`} title="Chỉnh sửa">✎</Link><button type="button" onClick={() => setPendingDelete(item)} aria-label={`Xóa ${item.referenceNumber}`} title="Xóa mềm"><TrashIcon /></button></div></td></tr>;
         })}</tbody></table></div> : <div className="partner-empty partner-agreement-empty"><span aria-hidden="true">▤</span><h2>Chưa có thỏa thuận</h2><p>Thêm MOU/MOA để theo dõi thời hạn và tài liệu liên quan.</p><Link className="partner-secondary-button" to={`/agreements/new?partnerId=${id}`}>Thêm thỏa thuận</Link></div>}
         <Link className="agreement-view-all" to={`/agreements?partnerId=${id}`}>Mở danh sách thỏa thuận →</Link>
       </div>}

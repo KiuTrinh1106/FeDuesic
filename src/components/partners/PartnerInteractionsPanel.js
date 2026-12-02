@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { TrashIcon } from '../common/ActionIcons';
 import ConfirmDialog from '../common/ConfirmDialog';
 import documentsApi from '../../features/documents/documentsApi';
 import partnerInteractionsApi from '../../features/partners/partnerInteractionsApi';
@@ -117,7 +118,7 @@ export default function PartnerInteractionsPanel({ partnerId }) {
       <td>{item.location || '—'}<small>{item.chairperson || 'Chưa có chủ trì'}</small></td>
       <td>{item.summaryContent || item.summary_content}<small>{item.attendees ? `Thành phần: ${item.attendees}` : ''}</small></td>
       <td>{item.documentId || item.document_id ? <a href="/documents">{documentName(documents.find((document) => String(document.id) === String(item.documentId || item.document_id)) || { id: item.documentId || item.document_id })}</a> : '—'}</td>
-      <td><div className="partner-row-actions"><button type="button" onClick={() => openEdit(item)} aria-label="Sửa buổi làm việc">✎</button><button type="button" onClick={() => setDeleteTarget(item)} aria-label="Xóa buổi làm việc">⌫</button></div></td>
+      <td><div className="partner-row-actions"><button type="button" onClick={() => openEdit(item)} aria-label="Sửa buổi làm việc">✎</button><button type="button" onClick={() => setDeleteTarget(item)} aria-label="Xóa buổi làm việc"><TrashIcon /></button></div></td>
     </tr>)}</tbody></table></div> : <div className="partner-empty"><span aria-hidden="true">◷</span><h2>Chưa có buổi làm việc</h2><p>Ghi lại cuộc họp, thành phần tham dự và kết luận với đối tác.</p></div>}
     <ConfirmDialog open={Boolean(deleteTarget)} title="Xóa buổi làm việc?" onCancel={() => setDeleteTarget(null)} onConfirm={remove}>Buổi làm việc ngày {formatDate(deleteTarget?.meetingDate || deleteTarget?.meeting_date)} sẽ được ẩn khỏi danh sách.</ConfirmDialog>
   </section>;

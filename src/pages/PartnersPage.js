@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { TrashIcon } from '../components/common/ActionIcons';
 import partnersApi from '../features/partners/partnersApi';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 import Pagination from '../components/common/Pagination';
@@ -82,7 +83,7 @@ export default function PartnersPage() {
         const name = item.name || item.partnerName || item.partner_name || 'Chưa có tên';
         const itemStatus = item.status || 'ACTIVE';
         const rawCountry = item.country || item.countryName || item.country_name || item.countryCode || item.country_code;
-        return <tr key={item.id}><td>{item.id}</td><td><Link className="partner-name-link" to={`/partners/${item.id}`}>{name}</Link></td><td>{rawCountry ? countryName(rawCountry) : '—'}</td><td>{item.cooperationArea || item.cooperation_area || '—'}</td><td>{item.inChargeName || item.inChargeUser?.fullName || item.in_charge_name || '—'}</td><td><StatusBadge status={RELATIONSHIP[itemStatus] || itemStatus} /></td><td><div className="partner-row-actions"><Link to={`/partners/${item.id}/edit`} aria-label={`Sửa ${name}`} title="Chỉnh sửa">✎</Link><button type="button" onClick={() => setDeleting({ id: item.id, name })} aria-label={`Xóa ${name}`} title="Xóa">⌫</button></div></td></tr>;
+        return <tr key={item.id}><td>{item.id}</td><td><Link className="partner-name-link" to={`/partners/${item.id}`}>{name}</Link></td><td>{rawCountry ? countryName(rawCountry) : '—'}</td><td>{item.cooperationArea || item.cooperation_area || '—'}</td><td>{item.inChargeName || item.inChargeUser?.fullName || item.in_charge_name || '—'}</td><td><StatusBadge status={RELATIONSHIP[itemStatus] || itemStatus} /></td><td><div className="partner-row-actions"><Link to={`/partners/${item.id}/edit`} aria-label={`Sửa ${name}`} title="Chỉnh sửa">✎</Link><button type="button" onClick={() => setDeleting({ id: item.id, name })} aria-label={`Xóa ${name}`} title="Xóa"><TrashIcon /></button></div></td></tr>;
       })}</tbody></table></div> : <div className="partner-empty"><span aria-hidden="true">⌕</span><h2>{items.length ? 'Không tìm thấy đối tác' : 'Chưa có hồ sơ đối tác'}</h2><p>{items.length ? 'Thử thay đổi từ khóa hoặc bộ lọc.' : 'Thêm đối tác đầu tiên để bắt đầu quản lý hợp tác.'}</p>{!items.length && <Link className="partner-primary-button" to="/partners/new">＋ Thêm đối tác</Link>}</div>}
       {!loading && filtered.length > 0 && <div className="partner-table-footer"><span>Hiển thị {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, filtered.length)} trong {filtered.length} đối tác</span><Pagination page={page} pageCount={pageCount} onChange={setPage} /></div>}
     </div>
