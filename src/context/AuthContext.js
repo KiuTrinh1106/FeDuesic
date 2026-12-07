@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import authApi from '../features/auth/authApi';
 import { setAccessToken } from '../services/axiosClient';
+import { USER_ROLES } from '../utils/constants';
 
 const AuthContext = createContext(null);
 const SESSION_STORAGE_KEY = 'due-htqt:auth-session';
@@ -28,6 +29,14 @@ function saveSession(session) {
   } catch (_) { /* Nếu storage bị chặn, phiên vẫn hoạt động cho đến khi tải lại trang. */ }
 }
 
+function userForApp(user) {
+  const role = user.role || user.roleCode || user.role_code;
+  return {
+    ...user,
+    role: role === 'SPECIALIST' ? USER_ROLES.STAFF : role,
+  };
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readStoredSession);
   const { token, user } = session;
@@ -43,14 +52,18 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('bctn:auth-expired', clearSession);
   }, []);
 
-  const login = useCallback(async (username, password) => {
-    const result = await authApi.login(username, password);
-    setAccessToken(result.token);
-    const nextSession = { token: result.token, user: result.user };
+  const establishSession = useCallback((result) => {
+    const token = result.accessToken || result.token;
+    if (!token || !result.user) throw new Error('Phản hồi xác thực thiếu access token hoặc thông tin người dùng.');
+    const nextSession = { token, user: userForApp(result.user) };
+    setAccessToken(token);
     saveSession(nextSession);
     setSession(nextSession);
-    return result.user;
+    return nextSession.user;
   }, []);
+
+  const login = useCallback(async (username, password) => establishSession(await authApi.login(username, password)), [establishSession]);
+  const register = useCallback(async (payload) => establishSession(await authApi.register(payload)), [establishSession]);
 
   const logout = useCallback(() => {
     setAccessToken(null);
@@ -58,7 +71,7 @@ export function AuthProvider({ children }) {
     setSession({ token: null, user: null });
   }, []);
 
-  const value = useMemo(() => ({ token, user, isAuthenticated: Boolean(token && user), login, logout }), [token, user, login, logout]);
+  const value = useMemo(() => ({ token, user, isAuthenticated: Boolean(token && user), login, register, logout }), [token, user, login, register, logout]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

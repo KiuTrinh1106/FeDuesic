@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from 'react-router-dom';
 import "../../App.css";
 
 function EyeIcon({ hidden }) {
@@ -158,6 +159,13 @@ function LoginForm({ onSubmit }) {
                 {!loading && <span aria-hidden="true">→</span>}
               </button>
             </form>
+
+            <div className="login-register-link">
+              <span>Chưa có tài khoản?</span>
+              <Link className="login-register-button" to="/register">
+                Đăng ký tài khoản <span aria-hidden="true">→</span>
+              </Link>
+            </div>
 
             <div className="login-card-note">
               <svg viewBox="0 0 20 20" aria-hidden="true">

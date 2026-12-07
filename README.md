@@ -9,7 +9,7 @@ npm install
 npm start
 ```
 
-Mặc định frontend gọi API tại `/api`. Khi chạy backend ở địa chỉ khác, tạo file `.env` từ `.env.example` và đặt `REACT_APP_API_URL`.
+Frontend gọi API tại `http://localhost:8080/api/v1` theo mặc định. Đặt `REACT_APP_API_BASE_URL` trong `.env` để đổi origin backend; giá trị không bao gồm `/api/v1`.
 
 ## Cấu trúc mã nguồn
 

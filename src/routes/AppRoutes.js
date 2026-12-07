@@ -13,6 +13,7 @@ import DocumentsPage from '../pages/DocumentsPage';
 import DocumentFormPage from '../pages/DocumentFormPage';
 import ForbiddenPage from '../pages/ForbiddenPage';
 import LoginPage from '../pages/LoginPage';
+import RegisterPage from '../pages/RegisterPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import PartnersPage from '../pages/PartnersPage';
 import PartnerFormPage from '../pages/PartnerFormPage';
@@ -30,6 +31,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/register" element={isAuthenticated ? <Navigate to="/" replace /> : <RegisterPage />} />
       <Route path="/403" element={<ForbiddenPage />} />
       <Route element={<PrivateRoute />}>
         <Route element={<RoleRoute roles={[USER_ROLES.ADMIN, USER_ROLES.STAFF]} />}>

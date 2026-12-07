@@ -1,25 +1,26 @@
-import authUsers from '../../mocks/authUsers';
 import axiosClient from '../../services/axiosClient';
 
-const wait = (milliseconds) => new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+const useMocks = process.env.REACT_APP_USE_MOCKS !== 'false';
 
 const authApi = {
   async login(username, password) {
-    // ===== MOCK: bỏ khối này khi backend sẵn sàng =====
-    await wait(350);
-    const account = authUsers.find((item) => item.username === username && item.password === password);
-    if (!account) throw new Error('Tên đăng nhập hoặc mật khẩu không đúng.');
-    return { token: `mock-token-${account.user.role.toLowerCase()}`, user: account.user };
-    // ===== TODO(BE-API): POST /api/auth/login { username, password } =====
-    // const response = await axiosClient.post('/auth/login', { username, password });
-    // return response.data;
+    return (await axiosClient.post('/auth/login', { username, password })).data;
+  },
+  async register(payload) {
+    const body = {
+      username: payload.username.trim(),
+      password: payload.password,
+      fullName: payload.fullName.trim(),
+      email: payload.email.trim() || null,
+    };
+    return (await axiosClient.post('/auth/register', body)).data;
   },
   async me() {
-    // TODO(BE-API): GET /api/auth/me
-    return (await axiosClient.get('/auth/me')).data;
+    // BE API: GET /api/v1/users/me
+    return (await axiosClient.get('/users/me')).data;
   },
   async logout() {
-    // TODO(BE-API): POST /api/auth/logout
+    if (!useMocks) return (await axiosClient.post('/auth/logout')).data;
     return null;
   },
 };

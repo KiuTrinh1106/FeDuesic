@@ -6,8 +6,10 @@ export function setAccessToken(token) {
   accessToken = token;
 }
 
+const apiBaseUrl = (process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080').replace(/\/+$/, '');
+
 const axiosClient = axios.create({
-  baseURL: process.env.REACT_APP_API_URL || '/api',
+  baseURL: `${apiBaseUrl}/api/v1`,
   timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 });
