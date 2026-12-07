@@ -2,7 +2,8 @@ import axiosClient from '../../services/axiosClient';
 import seedPartners from '../../mocks/partners';
 import countryName from '../../utils/countryName';
 
-const STORAGE_KEY = 'due-htqt:mock-partners';
+// Đổi phiên bản khóa để bỏ bộ mock cũ đã được lưu trong localStorage của trình duyệt.
+const STORAGE_KEY = 'due-htqt:mock-partners:v2';
 const useMocks = process.env.REACT_APP_USE_MOCKS !== 'false';
 let memoryItems = seedPartners;
 
