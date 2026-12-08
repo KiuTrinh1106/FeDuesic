@@ -121,7 +121,7 @@ export default function DashboardPage() {
   return <section className="dashboard-page">
     <header className="dashboard-heading">
       <div><h1>Dashboard</h1></div>
-      <div className="dashboard-heading-meta"><span className="dashboard-today"><Icon name="calendar" />{today}</span><span className="dashboard-demo-label"><span />Dữ liệu trình diễn</span></div>
+      <div className="dashboard-heading-meta"><span className="dashboard-today"><Icon name="calendar" />{today}</span></div>
     </header>
 
     <div className="dashboard-toolbar">

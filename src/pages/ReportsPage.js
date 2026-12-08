@@ -91,7 +91,6 @@ export default function ReportsPage() {
   return <section className="reports-page">
     <header className="partners-heading reports-heading">
       <div><h1>Báo cáo</h1></div>
-      <span className="reports-demo-chip"><i />Bản trình diễn</span>
     </header>
 
     {notice && <div className="partner-success reports-notice" role="status"><span>{notice}</span><button type="button" onClick={() => setNotice('')} aria-label="Đóng">×</button></div>}

@@ -175,10 +175,6 @@ function LoginForm({ onSubmit }) {
               <span>Thông tin đăng nhập được bảo mật</span>
             </div>
           </div>
-          <p className="demo-accounts">
-            Tài khoản thử: <strong>admin / admin123</strong> ·{" "}
-            <strong>chuyenvien / cv123</strong>
-          </p>
           <p className="copyright">
             © 2026 Trường Đại học Kinh tế · Đại học Đà Nẵng
           </p>
